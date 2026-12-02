@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<applicants>
+  <applicant>
+    <id>2001</id>
+    <monthly_income>4200</monthly_income>
+    <debt_ratio>0.32</debt_ratio>
+    <serious_dlqin2yrs>0</serious_dlqin2yrs>
+  </applicant>
+  <applicant>
+    <id>2002</id>
+    <monthly_income>1800</monthly_income>
+    <debt_ratio>0.81</debt_ratio>
+    <serious_dlqin2yrs>1</serious_dlqin2yrs>
+  </applicant>
+</applicants>
