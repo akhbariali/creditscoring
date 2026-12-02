@@ -23,6 +23,7 @@ def test_api_predictions_validation_and_custom_policy(applicants, tmp_path):
         assert response.status_code == 200, response.text
         prediction = response.json()
         assert 0 <= prediction['pd'] <= 1
+        assert prediction['explanation'] is None
         assert prediction['recommendation'] == 'MANUAL_REVIEW'
         assert prediction['score_scale']['base_score'] == 700
         batch = client.post('/predict/batch', json={'applicants': [payload, payload]})

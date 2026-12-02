@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import __version__
 from .modeling.training import load_model
 from .scorecard import load_policy, predict_records
 
@@ -52,7 +53,7 @@ class Prediction(BaseModel):
     recommendation: Literal['APPROVE', 'REJECT', 'MANUAL_REVIEW']
     policy: dict[str, float]
     score_scale: dict[str, float]
-    explanation: Explanation
+    explanation: Explanation | None
 
 
 class BatchPrediction(BaseModel):
@@ -71,7 +72,7 @@ def create_app(model_path: str | Path | None = None, policy_path: str | Path | N
             logger.error('%s', app.state.error)
         yield
 
-    app = FastAPI(title='Educational Credit Scoring', version='0.2.0', lifespan=lifespan)
+    app = FastAPI(title='Educational Credit Scoring', version=__version__, lifespan=lifespan)
 
     @app.get('/health')
     def health(request: Request):

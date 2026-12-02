@@ -10,17 +10,11 @@ from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.impute import SimpleImputer
 from sklearn.model_selection import train_test_split
 
-TARGET = "SeriousDlqin2yrs"
-FEATURES = (
-    "RevolvingUtilizationOfUnsecuredLines", "age",
-    "NumberOfTime30-59DaysPastDueNotWorse", "DebtRatio", "MonthlyIncome",
-    "NumberOfOpenCreditLinesAndLoans", "NumberOfTimes90DaysLate",
-    "NumberRealEstateLoansOrLines", "NumberOfTime60-89DaysPastDueNotWorse",
-    "NumberOfDependents",
-)
-COUNTS = FEATURES[2:3] + FEATURES[5:]
-DELINQUENCIES = (FEATURES[2], FEATURES[6], FEATURES[8])
+from ..schemas import COUNTS, DELINQUENCIES, FEATURES, TARGET
+
 PREPROCESSING_VERSION = "1"
+TREE_FEATURES = ("total_late", "max_late", "estimated_monthly_debt",
+                 "income_per_household_member", "nonmortgage_lines")
 
 
 def validate_frame(frame: pd.DataFrame, *, labeled: bool = True) -> pd.DataFrame:
@@ -64,23 +58,47 @@ def quality_report(frame: pd.DataFrame) -> dict:
 
 
 class DatasetPreprocessor(TransformerMixin, BaseEstimator):
-    """Train-fitted upper winsorization and median imputation; no target access."""
+    """Prepare numeric inputs for either median-imputed models or boosted trees."""
 
-    def __init__(self, upper_quantile: float = .99):
+    tree_features = False  # Fallback for artifacts written before this option.
+
+    def __init__(self, upper_quantile: float = .99, *, tree_features: bool = False):
         self.upper_quantile = upper_quantile
+        self.tree_features = tree_features
 
     def fit(self, X, y=None):
         if not 0 < self.upper_quantile <= 1:
             raise ValueError("upper_quantile must be in (0, 1].")
         clean = validate_frame(X, labeled=False)
         self.feature_names_in_ = np.asarray(FEATURES, dtype=object)
+        if self.tree_features:
+            values = self._tree_values(clean)
+            self.empty_tree_features_ = values.columns[values.isna().all()].tolist()
+            return self
         self.caps_ = clean.quantile(self.upper_quantile).fillna(0)
         self.imputer_ = SimpleImputer(strategy="median", keep_empty_features=True)
         self.imputer_.fit(clean.clip(upper=self.caps_, axis=1))
         return self
 
+    @staticmethod
+    def _tree_values(clean):
+        late = clean[list(DELINQUENCIES)]
+        income = clean["MonthlyIncome"]
+        return clean.assign(
+            total_late=late.sum(axis=1, min_count=len(DELINQUENCIES)),
+            max_late=late.max(axis=1),
+            estimated_monthly_debt=clean["DebtRatio"] * income.where(income > 0),
+            income_per_household_member=income / (1 + clean["NumberOfDependents"]),
+            nonmortgage_lines=clean["NumberOfOpenCreditLinesAndLoans"] - clean["NumberRealEstateLoansOrLines"],
+        ).replace([np.inf, -np.inf], np.nan)
+
     def transform(self, X):
         clean = validate_frame(X, labeled=False)
+        if self.tree_features:
+            values = self._tree_values(clean)
+            # HistGradientBoosting needs an observed value when learning bin edges.
+            values[self.empty_tree_features_] = 0.
+            return values
         values = self.imputer_.transform(clean.clip(upper=self.caps_, axis=1))
         return pd.DataFrame(values, columns=FEATURES, index=clean.index)
 
@@ -88,11 +106,14 @@ class DatasetPreprocessor(TransformerMixin, BaseEstimator):
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         joblib.dump(self, path)
+        details = ({"derived_features": list(TREE_FEATURES), "missing_values": "native",
+                    "empty_features_filled_with_zero": self.empty_tree_features_}
+                   if self.tree_features else {"upper_quantile": self.upper_quantile,
+                                               "caps": self.caps_.to_dict(),
+                                               "imputation_medians": self.imputer_.statistics_.tolist()})
         path.with_suffix(".json").write_text(json.dumps({
             "preprocessing_version": PREPROCESSING_VERSION,
-            "features": list(FEATURES), "upper_quantile": self.upper_quantile,
-            "caps": self.caps_.to_dict(),
-            "imputation_medians": self.imputer_.statistics_.tolist(),
+            "features": list(FEATURES), **details,
         }, indent=2), encoding="utf-8")
 
 
@@ -110,20 +131,29 @@ class PreparedData:
 
 def prepare_data(frame: pd.DataFrame, *, seed: int = 42,
                  test_size: float = .2, validation_size: float = .2) -> PreparedData:
-    """Split 60/20/20 by default; only training rows fit preprocessing."""
+    """Split profile groups approximately 60/20/20; fit on training rows only."""
     if not 0 < test_size < 1 or not 0 < validation_size < 1 - test_size:
         raise ValueError("Split fractions must be positive and sum to less than one.")
     clean = validate_frame(frame)
     X, y = clean[list(FEATURES)], clean[TARGET].astype(int)
     if y.nunique() != 2:
         raise ValueError("Training data must include both target classes.")
-    train, test, yt, ytest = train_test_split(X, y, test_size=test_size, stratify=y, random_state=seed)
-    train, val, yt, yv = train_test_split(
-        train, yt, test_size=validation_size / (1 - test_size), stratify=yt, random_state=seed)
+    # Split identical normalized profiles together, including conflicting labels.
+    # Group-level any-event stratification makes row proportions approximate.
+    groups = pd.util.hash_pandas_object(X, index=False)
+    group_labels = y.groupby(groups).max()
+    train_groups, test_groups = train_test_split(
+        group_labels.index.to_numpy(), test_size=test_size,
+        stratify=group_labels.to_numpy(), random_state=seed)
+    train_groups, val_groups = train_test_split(
+        train_groups, test_size=validation_size / (1 - test_size),
+        stratify=group_labels.loc[train_groups].to_numpy(), random_state=seed)
+    train, val, test = [X.loc[groups.isin(ids)] for ids in (train_groups, val_groups, test_groups)]
+    yt, yv, ytest = [y.loc[part.index] for part in (train, val, test)]
     preprocessor = DatasetPreprocessor().fit(train)
     return PreparedData(preprocessor.transform(train), preprocessor.transform(val),
                         preprocessor.transform(test), yt, yv, ytest, preprocessor,
-                        {"all": quality_report(clean), "seed": seed,
+                        {"all": quality_report(clean), "seed": seed, "split_strategy": "stratified_feature_profile_groups",
                          "splits": {"train": len(train), "validation": len(val), "test": len(test)},
                          "split_default_rates": {"train": float(yt.mean()),
                                                  "validation": float(yv.mean()), "test": float(ytest.mean())}})

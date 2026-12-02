@@ -3,6 +3,8 @@ import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 
+from ..preprocessing import TARGET
+
 
 class WOETransformer(TransformerMixin, BaseEstimator):
     """Fixed training bins; missing gets its own bin, unknown categories WOE=0."""
@@ -25,6 +27,8 @@ class WOETransformer(TransformerMixin, BaseEstimator):
     def fit(self, X, y):
         if not isinstance(X, pd.DataFrame) or X.empty or not X.columns.is_unique:
             raise ValueError('WOE needs a nonempty DataFrame with unique feature names.')
+        if TARGET in X.columns:
+            raise ValueError(f'Target column {TARGET} cannot be a WOE feature.')
         if not isinstance(self.bins, int) or self.bins < 1 or not np.isfinite(self.smoothing) or self.smoothing <= 0:
             raise ValueError('bins must be a positive integer and smoothing positive and finite.')
         if isinstance(y, pd.Series) and not y.index.equals(X.index):
@@ -42,8 +46,8 @@ class WOETransformer(TransformerMixin, BaseEstimator):
                 if not np.isfinite(values).all():
                     raise ValueError('WOE inputs cannot contain infinities.')
                 cuts = np.unique(np.quantile(values, np.linspace(0, 1, self.bins + 1)[1:-1])) if len(values) else np.array([])
-                # Constant features need one real bin, not an artificial split.
-                self.edges_[name] = cuts[(cuts > values.min()) & (cuts < values.max())] if len(values) else cuts
+                # Keep minimum-valued cuts for zero-heavy counts; only a maximum cut makes an empty tail.
+                self.edges_[name] = cuts[cuts < values.max()] if len(values) else cuts
                 bins = list(range(len(self.edges_[name]) + 1)) + ['missing']
             else:
                 self.edges_[name] = np.array([])

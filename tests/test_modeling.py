@@ -18,8 +18,8 @@ def test_known_metrics_and_cost_threshold():
 
 
 def test_training_artifact_explanation_and_manifest(applicants, tmp_path):
-    model, report = train_to_directory(applicants, tmp_path)
-    assert set(report['validation']) == {'logistic', 'random_forest'}
+    model, report = train_to_directory(applicants, tmp_path, model_family='logistic')
+    assert set(report['validation']) == {'logistic', 'random_forest', 'hist_gradient_boosting'}
     assert report['test']['rows'] == 40
     assert (tmp_path / 'evaluation.png').stat().st_size > 0
     loaded = load_model(tmp_path / 'model.joblib')
@@ -37,8 +37,8 @@ def test_training_artifact_explanation_and_manifest(applicants, tmp_path):
 
 
 def test_calibration_and_reproducibility(applicants):
-    first, report = train(applicants, calibrate=True)
-    second, again = train(applicants, calibrate=True)
+    first, report = train(applicants, calibrate=True, model_family='logistic')
+    second, again = train(applicants, calibrate=True, model_family='logistic')
     assert 'calibrated_logistic' in report['validation']
     assert report['test'] == again['test']
     X = applicants[list(FEATURES)].iloc[:2]
@@ -51,6 +51,8 @@ def test_calibration_and_reproducibility(applicants):
 def test_all_missing_feature_reports_and_artifact_integrity(applicants, tmp_path):
     applicants['MonthlyIncome'] = np.nan
     model, report = train_to_directory(applicants, tmp_path)
+    assert model.metadata['model_family'] == 'hist_gradient_boosting'
+    assert report['selected_validation']['threshold'] == report['test']['threshold']
     assert report['data_quality']['all']['quantiles']['MonthlyIncome']['0.5'] is None
     path = tmp_path / 'model.joblib'
     manifest_path = tmp_path / 'model.json'
@@ -63,3 +65,25 @@ def test_all_missing_feature_reports_and_artifact_integrity(applicants, tmp_path
     path.write_bytes(path.read_bytes() + b'corrupt')
     with pytest.raises(ValueError, match='checksum'):
         load_model(path)
+
+
+def test_calibration_keeps_duplicate_profiles_together(applicants, monkeypatch):
+    import pandas as pd
+    import credit_scoring.modeling.training as training
+    from credit_scoring.preprocessing import prepare_data, validate_frame
+    repeated = pd.concat([applicants, applicants.iloc[:20]], ignore_index=True)
+    observed_folds = []
+    original = training.CalibratedClassifierCV
+
+    def capture_folds(*args, **kwargs):
+        observed_folds.extend(kwargs['cv'])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(training, 'CalibratedClassifierCV', capture_folds)
+    training.train(repeated, calibrate=True)
+    split = prepare_data(repeated)
+    X = validate_frame(repeated).loc[split.X_train.index, list(FEATURES)]
+    groups = pd.util.hash_pandas_object(X, index=False)
+    assert len(observed_folds) == 3
+    for fitting, heldout in observed_folds:
+        assert set(groups.iloc[fitting]).isdisjoint(groups.iloc[heldout])

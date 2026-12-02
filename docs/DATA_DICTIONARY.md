@@ -16,7 +16,7 @@ split or vintage performance claim is possible with these files.
 | DebtRatio | nonnegative real | Monthly debt payments, alimony and living costs divided by monthly gross income. Extreme ratios may reflect income definition issues. |
 | MonthlyIncome | nonnegative real | Monthly income; missing values allowed, not silently interpreted as zero. |
 | NumberOfOpenCreditLinesAndLoans | nonnegative integer | Open installment loans and revolving lines. |
-| NumberOfTimes90DaysLate | nonnegative integer | Number of 90+ day late events in the previous two years. |
+| NumberOfTimes90DaysLate | nonnegative integer | Number of 90+ day late events. The source spreadsheet does not specify a lookback or cutoff for this field. |
 | NumberRealEstateLoansOrLines | nonnegative integer | Mortgage and real estate loans, including home equity lines. |
 | NumberOfTime60-89DaysPastDueNotWorse | nonnegative integer | Number of 60–89 day late events in the previous two years. |
 | NumberOfDependents | nonnegative integer | Dependents excluding borrower. Missing values allowed. |
@@ -27,9 +27,14 @@ infinities, negatives, fractional counts, nonnumeric strings and unknown columns
 are rejected. Delinquency counts of 96/98 are treated as suspected sentinel values
 and replaced by missing values (an explicit assumption, not a confirmed meaning).
 Reports show missingness after this normalization and raw numeric quantiles before
-winsorization. Actual dataset missingness must be measured after acquisition.
+winsorization. Measured missingness and the real-data audit are in [RUN_RESULTS.md](RUN_RESULTS.md).
 
-Stratified random train/validation/test splits use 60/20/20 and seed 42 by default.
+Train/validation/test use approximately 60/20/20 and seed 42 by default.
+Identical normalized feature profiles (excluding identifier and target) are grouped
+by pandas row hash and kept in one partition, even if labels conflict. Group-level
+any-event labels are stratified; row counts/prevalence are therefore approximate.
+This protects against exact-profile duplication, not unknown entity/time overlap.
+Calibration also keeps profile groups together inside its three training folds.
 Split before fitting: training-only 99th-percentile upper caps, then training-only
 median imputation. Entirely missing training features use zero. Caps are a simple
 educational outlier policy, not a claim that extreme borrowers are erroneous.

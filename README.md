@@ -1,12 +1,16 @@
 # Credit Scoring System
 
+[راهنمای فارسی: وضعیت پروژه، نحوهٔ کار و مراحل اجرا](README.fa.md)
+
 An educational Python pipeline for Give Me Some Credit: raw ingestion, reproducible
 preprocessing, SQL analysis, WOE/IV, model comparison, probability calibration,
 score scaling, configurable policy recommendations, and a prediction API.
 
-**v0.2.0:** all seven implementation phases have code and automated checks.
-No Kaggle data or trained model is shipped. Actual dataset performance has not
-been measured here. Synthetic test fixtures verify behavior, not predictive value.
+The workflow ran locally on all 150,000 labeled Give Me Some Credit rows.
+The default boosted model achieved held-out ROC-AUC **0.8614** and average
+precision **0.3985** on 29,997 rows with disjoint feature-profile groups.
+See [measured results and limitations](docs/RUN_RESULTS.md).
+Data, fitted models and row-level reports remain local and are not shipped in Git.
 This project is not validated for real lending decisions.
 
 ## Setup
@@ -21,16 +25,18 @@ python -m pip install -e ".[dev,ml,api]"
 pytest
 ```
 
-The base package has no third-party runtime dependencies; ingestion and SQLite
-initialization work with `pip install -e .`. Modeling/curation require `[ml]`,
-API serving requires `[api]` (which includes modeling), and tests require all
-three extras. Commands below assume the full installation and repository root.
+The base package uses DefusedXML for ingestion and also supports SQLite.
+Modeling requires `[ml]` and API serving requires `[api]`, which includes
+modeling. The PostgreSQL workflow uses the separate `[analytics]` extra.
+Run the commands below from the repository root.
 
 ## Acquire the dataset
 
 Download **Give Me Some Credit** from https://www.kaggle.com/c/GiveMeSomeCredit
 using your own Kaggle account and accept its terms. Extract `cs-training.csv`
 to `data/raw/`. Keep the original file unchanged; it is ignored by Git.
+The current workspace already has the user-provided archive extracted here and
+a trained artifact at `models/current/model.joblib`.
 
 Target: `SeriousDlqin2yrs`, serious delinquency over the following two years.
 The [data dictionary](docs/DATA_DICTIONARY.md) defines all ten predictors, the
@@ -56,23 +62,30 @@ credit-scoring train --path data/raw/cs-training.csv --output models/current --s
 `preprocess` exports train/validation/test CSVs, quality data and fitted caps/medians.
 `train` independently splits the **original labeled CSV** and fits all transforms
 on training rows. Do not feed preprocessed splits back into training. Defaults are
-stratified 60/20/20, seed 42, train-only 99th-percentile caps and median imputation.
+approximately 60/20/20, seed 42, train-only 99th-percentile caps and median imputation.
+Identical normalized feature profiles stay together; splitting stratifies profile
+groups by any-event label, so row fractions are approximate.
 The command fails on invalid schemas or insufficient classes instead of fabricating
 labels or silently dropping malformed rows.
 
-Training compares WOE logistic regression and random forest on validation data.
-It serves the logistic model for additive log-odds explanations. `--calibrate`
-tries training-only cross-validated sigmoid calibration and retains it only if
+Training compares histogram gradient boosting, WOE logistic regression and random
+forest on validation data. The default is histogram gradient boosting. Choose
+`--model-family logistic` for additive log-odds explanations. `--calibrate`
+tries training-only cross-validated sigmoid calibration with stratified group folds and retains it only if
 validation Brier improves. The held-out test is reserved for final evaluation.
-`--false-negative-cost` (default 5) and `--false-positive-cost` (default 1) control
+`--false-negative-cost` (default 3) and `--false-positive-cost` (default 1) control
 the illustrative binary threshold analysis; they do not set lending policy.
+
+To try CatBoost, install `python -m pip install -e ".[catboost]"` and run the
+training command with `--model-family catboost --output models/catboost`.
+[Benchmark and source projects](docs/RUN_RESULTS.md#public-model-benchmark)
 
 Artifacts under `models/current/`:
 
 | File | Contents |
 | --- | --- |
 | model.joblib / model.json | Trained pipeline, metadata, versions, checksum |
-| preprocessing.joblib / preprocessing.json | Fitted caps, medians and contract |
+| preprocessing.joblib / preprocessing.json | Feature transformations and preprocessing contract |
 | evaluation.json | Quality report, WOE/IV bins, model metrics and threshold analysis |
 | evaluation.png | Held-out ROC, precision-recall and calibration plots |
 | splits.json | Reproducible train/validation/test row indices |
@@ -119,7 +132,8 @@ and age must be JSON integers, with age 1–120. CSV preprocessing also recogniz
 age zero as missing. Unknown fields, invalid ranges, infinity and NaN are rejected.
 
 Responses contain PD, score, risk band, model version, recommendation, policy,
-scale and underlying logistic contributions. Higher score means lower risk.
+scale and `explanation`. That field is null for boosting and contains underlying
+logistic contributions for the logistic model. Higher score means lower risk.
 Default illustrative outcomes are APPROVE at PD <= .10, REJECT at PD >= .30,
 and MANUAL_REVIEW between them. They are separate from model training.
 
@@ -139,7 +153,105 @@ return HTTP 503 with an error. There are no placeholder predictions. Restart the
 API after changing model or policy files. This local educational API has no
 public deployment, authentication or production operations configuration.
 
-## SQL and ingestion
+## PostgreSQL analytics and data validation
+
+```mermaid
+flowchart LR
+    Files["CSV / JSON / XML"] --> Readers["Source readers"]
+    Readers --> Adapters["Dataset adapters and column mapping"]
+    Adapters --> Validation["Validation and quality report"]
+    Validation --> PostgreSQL["PostgreSQL dataset, applications, features and outcomes"]
+    Validation --> History["Ingestion history"]
+    PostgreSQL --> Views["Default rates, cohorts and data quality SQL"]
+    Kaggle["Original Give Me Some Credit CSV"] --> Training["Preprocessing, models and evaluation"]
+    Training --> Artifacts["Versioned model artifact"]
+    Artifacts --> API["FastAPI prediction"]
+```
+
+Install the analytics extra and start the local PostgreSQL 16 service.
+Use a local password supplied at runtime. The published port is bound to
+loopback and the volume persists across Compose restarts.
+
+```bash
+python -m pip install -e ".[analytics]"
+read -rsp 'Local PostgreSQL password: ' POSTGRES_PASSWORD
+echo
+export POSTGRES_PASSWORD
+export PGPASSWORD="$POSTGRES_PASSWORD"
+export CREDIT_SCORING_POSTGRES_DSN="host=127.0.0.1 port=${POSTGRES_PORT:-55432} dbname=${POSTGRES_DB:-credit_scoring} user=${POSTGRES_USER:-credit_scoring}"
+docker compose up -d --wait
+credit-scoring pg-migrate
+```
+
+Load the local Kaggle CSV after validating it. This path validates records
+against the dataset adapter and Pydantic canonical schema. An invalid
+dataset exits with status 2. PostgreSQL publication is atomic, with a
+rejected-run history row for validation failures.
+
+```bash
+credit-scoring data-validate --source csv --path data/raw/cs-training.csv \
+  --report reports/gmsc-quality.json
+credit-scoring pg-ingest --dataset gmsc-train-v1 --source csv \
+  --path data/raw/cs-training.csv --report reports/gmsc-load.json
+credit-scoring pg-analyze --dataset gmsc-train-v1 --view default_rate
+```
+
+The same commands accept `--source json` or `--source xml`. JSON supports
+one object, a list, or an object with a `data` array. Use a collection of
+record elements in XML, or a single `applicant`, `record`, or `loan`.
+CSV uses a header row. The three formats must contain the selected
+dataset schema's required fields. The legacy sample files below contain
+only a subset of those fields. For renamed inputs, pass `--mapping` with
+a JSON object from source field to canonical field, such as
+`{"monthly_income":"MonthlyIncome","debt_ratio":"DebtRatio"}`.
+Ambiguous destinations and unused mappings are rejected. CSV and XML
+stream records and PostgreSQL writes bounded batches. JSON documents are
+loaded whole. Duplicate checks retain one hash and optional ID per distinct
+record, so memory for those checks scales with distinct rows.
+
+For Give Me Some Credit, all ten feature columns are required. Empty
+numeric values and the exact `NA` marker are missing. Age zero and the
+suspected delinquency sentinels 96/98 become null and are counted. The
+review flags are monthly income above 100,000, debt ratio above 10, and
+revolving utilization above 2. Flagged values are retained. The target is
+optional for analytics ingestion, but any supplied nonmissing target must
+be 0 or 1. Duplicate source IDs and repeated normalized rows without IDs
+are errors. Equal payloads with distinct source IDs are counted and
+retained. Reports include row counts, missing fields, warning counts,
+label counts and up to 50 error examples. A malformed record boundary
+ends the scan, and the publication is rejected.
+
+The measured validation run accepted 150,000 Give Me Some Credit rows
+with 10,026 positive labels and zero errors. It counted 29,731 missing
+income values, 3,924 missing dependents values, 269 suspected sentinel
+values in each delinquency column, and 609 repeated payloads retained
+under distinct source IDs. The 25-row LendingClub inspection sample also
+validated cleanly and contributed 25 observed statuses with no binary labels.
+
+Dataset keys are immutable import versions. A new extract uses a new
+key. The migrations track applied versions and checksums, and rerunning
+`pg-migrate` is safe. `pg-analyze --view` accepts `default_rate`,
+`default_rate_by_age`, `default_rate_by_income`, `default_rate_by_utilization`,
+`delinquency_analysis`, `vintage_default_rate`, and `data_quality_summary`.
+Rates use labeled rows as the denominator, yield null without labels,
+and are serialized as exact decimal strings. PostgreSQL queries are
+defined as [reusable views](src/credit_scoring/storage/postgres_002.sql).
+Give Me Some Credit stores null borrower IDs, application timestamps,
+and vintage dates. The source row ID is provenance only. [LendingClub adapter and evidence](docs/LENDINGCLUB.md)
+
+For integration tests, use a disposable PostgreSQL database with permission
+to create schemas and install the analytics extra alongside the test tools.
+
+```bash
+python -m pip install -e ".[dev,ml,api,analytics]"
+export CREDIT_SCORING_POSTGRES_TEST_DSN="$CREDIT_SCORING_POSTGRES_DSN"
+python -m pytest -q
+```
+
+The database tests create isolated schemas and use synthetic fixtures.
+They skip when the test DSN is unset.
+
+## SQLite and raw ingestion
 
 SQLite default: `data/credit_scoring.db`. Database commands accept `--db`;
 `DATABASE_URL=sqlite:///path/to/file.db` sets the default. SQL scripts and analytical
@@ -163,10 +275,11 @@ storage-derived field, not a member of the in-memory `DataRecord` dataclass.
 
 ```text
 src/credit_scoring/
-  ingestion/       CSV/JSON/XML readers
-  validation/      raw structural validation
+  ingestion/       CSV/JSON/XML readers and LendingClub adapter
+  schemas/         canonical record and shared Give Me Some Credit fields
+  validation/      structural and dataset-aware validation
   preprocessing/   dataset schema, quality reports and train-fitted transforms
-  storage/         raw/curated SQLite, features, predictions and SQL views
+  storage/         legacy SQLite and migrated PostgreSQL analytics
   features/        WOE binning and IV reports
   modeling/        training, calibration, evaluation and trusted artifacts
   scorecard.py     points and configurable policy
@@ -184,3 +297,5 @@ Keep raw/processed applicant data, databases, reports and model binaries out of
 Git. A license has not been selected; select one before redistribution. Data rights,
 point-in-time validation, privacy, fairness, stability, calibration monitoring and
 jurisdiction-specific legal review remain necessary for any real application.
+
+Public GitHub references and scope differences: [related projects](docs/RELATED_PROJECTS.md).

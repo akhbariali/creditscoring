@@ -31,7 +31,9 @@ def build_parser() -> argparse.ArgumentParser:
             command.add_argument('--output', type=Path, default=Path('models/current' if name == 'train' else 'data/processed'))
         if name == 'train':
             command.add_argument('--calibrate', action='store_true')
-            command.add_argument('--false-negative-cost', type=float, default=5.)
+            command.add_argument('--model-family', choices=['hist_gradient_boosting', 'logistic', 'catboost'],
+                                 default='hist_gradient_boosting')
+            command.add_argument('--false-negative-cost', type=float, default=3.)
             command.add_argument('--false-positive-cost', type=float, default=1.)
     analyze = commands.add_parser('analyze', help='Query observed default rates or prediction ranks.')
     analyze.add_argument('--db', type=Path)
@@ -44,6 +46,22 @@ def build_parser() -> argparse.ArgumentParser:
     predict.add_argument('--output', type=Path, default=Path('reports/predictions.json'))
     predict.add_argument('--db', type=Path, help='Optionally persist predictions for previously curated applicants.')
     predict.add_argument('--dataset', help='Required with --db; row indices must match the curated CSV.')
+    commands.add_parser('pg-migrate', help='Apply PostgreSQL analytics migrations.')
+    for name, description in (
+        ('data-validate', 'Validate a dataset and report data quality.'),
+        ('pg-ingest', 'Validate and publish a dataset to PostgreSQL.'),
+    ):
+        command = commands.add_parser(name, help=description)
+        command.add_argument('--source', choices=['csv', 'json', 'xml'], required=True)
+        command.add_argument('--path', type=Path, required=True)
+        command.add_argument('--adapter', choices=['gmsc', 'lendingclub'], default='gmsc')
+        command.add_argument('--mapping', type=Path, help='JSON object mapping source field names to canonical names.')
+        command.add_argument('--report', type=Path, help='Optional data-quality JSON output.')
+        if name == 'pg-ingest':
+            command.add_argument('--dataset', required=True, help='Immutable dataset key.')
+    command = commands.add_parser('pg-analyze', help='Query a PostgreSQL analytics view for one dataset.')
+    command.add_argument('--view', default='default_rate')
+    command.add_argument('--dataset', required=True)
     return parser
 
 
@@ -59,12 +77,15 @@ def main() -> None:
     try:
         _run(args)
     except ImportError as exc:
-        parser.exit(2, f'Missing dependency: {exc}. Install with pip install -e ".[dev,ml,api]"\n')
+        parser.exit(2, f'Missing dependency: {exc}. Install with pip install -e ".[dev,ml,api,analytics]"\n')
     except (OSError, ValueError, TypeError, sqlite3.Error) as exc:
         parser.exit(2, f'{exc}\n')
 
 
 def _run(args) -> None:
+    if args.command == 'data-validate' or args.command.startswith('pg-'):
+        _run_analytics(args)
+        return
     if args.command in ('init-db', 'ingest', 'curate', 'analyze'):
         database_path = args.db or get_settings().database_path
     if args.command == 'init-db':
@@ -109,6 +130,7 @@ def _run(args) -> None:
     elif args.command == 'train':
         from .modeling.training import train_to_directory
         model, _ = train_to_directory(frame, args.output, seed=args.seed, calibrate=args.calibrate,
+                                       model_family=args.model_family,
                                        false_negative_cost=args.false_negative_cost,
                                        false_positive_cost=args.false_positive_cost)
         print(f'Model: {model.metadata["model_version"]} | Artifacts and evaluation: {args.output}')
@@ -126,6 +148,44 @@ def _run(args) -> None:
                                       for index, prediction in zip(frame.index, predictions)])
         _write_json(args.output, predictions)
         print(f'Predictions: {len(predictions)} | Output: {args.output}')
+
+
+def _run_analytics(args):
+    from .validation.datasets import column_mapping, give_me_some_credit, quality_report, scan
+
+    if args.command in ('data-validate', 'pg-ingest'):
+        adapter = give_me_some_credit
+        if args.adapter == 'lendingclub':
+            from .ingestion.lendingclub import lendingclub
+            adapter = lendingclub
+    if args.command == 'data-validate':
+        report = quality_report()
+        for _ in scan(args.source, args.path, adapter, column_mapping(args.mapping), report):
+            pass
+    else:
+        from .storage.postgres import analyze, connect, migrate, publish
+        import psycopg
+
+        try:
+            with connect() as connection:
+                if args.command == 'pg-migrate':
+                    migrate(connection)
+                    print('PostgreSQL migrations applied.')
+                    return
+                if args.command == 'pg-analyze':
+                    print(json.dumps(analyze(connection, args.view, args.dataset), indent=2, default=str))
+                    return
+                report = publish(connection, dataset=args.dataset, adapter_name=args.adapter,
+                                 adapter=adapter, source=args.source, path=args.path,
+                                 mapping=column_mapping(args.mapping))
+        except psycopg.Error as exc:
+            raise ValueError(f'PostgreSQL operation failed ({exc.sqlstate or type(exc).__name__}). '
+                             'Check the connection and run pg-migrate before loading.') from exc
+    if args.report:
+        _write_json(args.report, report)
+    print(json.dumps(report, indent=2))
+    if report['errors']:
+        raise ValueError('Dataset rejected. See the data-quality report.')
 
 
 if __name__ == '__main__':

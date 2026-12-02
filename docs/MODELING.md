@@ -4,7 +4,8 @@ WOE is ln(distribution of goods / distribution of bads): target 0 is good,
 1 is bad. IV sums (distribution_good − distribution_bad) × WOE. Each bin
 receives additive smoothing 0.5 in both classes, including a dedicated missing
 bin. Numeric cut points are unique training quantiles, with open-ended tails;
-constant features use one bin. Categories use observed training categories,
+constant features use one bin. Minimum-valued cuts are retained for zero-heavy
+features; maximum-valued cuts are removed to avoid empty tails. Categories use observed training categories,
 with WOE zero for unseen categories. Missing values use the fitted missing bin.
 Numeric/categorical support is in WOETransformer; the initial dataset is numeric.
 
@@ -14,27 +15,38 @@ resampling is applied. These transformations must never fit on held-out labels.
 
 # Models, PD evaluation and thresholds
 
-The serving model is a WOE logistic regression (not necessarily the highest AUC
-model). A random forest provides a separate benchmark. Both fit only training
-rows. No class weighting/resampling is used so that natural event prevalence is
+Histogram gradient boosting is the default serving model. WOE logistic regression
+is selectable and provides a baseline alongside the random forest. All models fit
+only training rows. No class weighting/resampling is used so that natural event prevalence is
 preserved. Validation compares ROC-AUC, average precision (reported as PR-AUC),
 precision, recall, confusion matrix [[TN, FP], [FN, TP]], KS=max(TPR−FPR), Brier,
 log loss and 10 equal-width-bin expected calibration error (ECE).
 
-With --calibrate, three-fold out-of-fold predictions on training data fit a sigmoid
-calibrator, refitting all preprocessing and WOE inside each fold. ensemble=False
-refits the underlying logistic pipeline on all training data. Retain the calibrated
+Boosting retains missing values and untrimmed numeric features. It adds total
+and maximum observed delinquency counts, estimated monthly debt from debt ratio
+and positive income, income divided by dependents plus one, and open credit lines
+minus real estate lines. Total delinquency requires all three counts. A feature
+missing throughout fitting is fixed at zero so it contributes no splits.
+The logistic and random forest paths use the fitted caps and medians.
+The optional CatBoost family uses the same derived inputs as the default model.
+
+With --calibrate, three stratified group folds of training data produce out-of-fold
+predictions for a sigmoid
+calibrator, keeping identical normalized feature profiles together and refitting
+all preprocessing and any WOE inside each fold. ensemble=False
+refits the selected pipeline on all training data. Retain the calibrated
 candidate only if validation Brier improves. The held-out test is never used for
 calibration, bins, medians, candidate decisions or threshold selection. Validation
 reuse can still overfit; use nested validation for serious model selection.
 
 Threshold analysis minimizes validation mean cost over distinct predicted PDs:
 false negatives × false_negative_cost + false positives × false_positive_cost.
-The defaults 5 and 1 are illustrative units, configurable at the CLI. This binary
+The defaults 3 and 1 are illustrative units, configurable at the CLI. This binary
 analysis is separate from the three-outcome policy. Final test metrics use the
 validation-selected threshold. evaluation.png contains held-out ROC, PR and
 calibration plots; evaluation.json contains the measured metrics and quality data.
-No measured Kaggle performance is included in the repository.
+Measured aggregate Kaggle-data results are in [RUN_RESULTS.md](RUN_RESULTS.md);
+row-level data and model artifacts remain ignored.
 
 # Points, policies and explanations
 
@@ -50,11 +62,11 @@ training and may be configured through JSON. Their values accompany predictions.
 These are educational examples, not justified lending cutoffs. Tuning requires
 explicit economic costs, review capacity, governance and legal/fairness analysis.
 
-Explanations are intercept plus coefficient × WOE contributions on the underlying
+Logistic explanations are intercept plus coefficient × WOE contributions on the underlying
 logistic log-odds scale, not causal effects. They sum exactly to that logit.
 With calibration they describe the underlying logistic predictor before the sigmoid
 calibration step; they are not additive contributions to calibrated PD or points.
-Tree feature importance is not presented as an applicant-specific explanation.
+Boosted-model predictions return a null explanation.
 
 # Artifact contract
 

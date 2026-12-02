@@ -35,6 +35,20 @@ def test_missing_sentinel_and_heldout_values(applicants):
     assert transformer.transform(heldout)['DebtRatio'].max() == before['DebtRatio']
 
 
+def test_tree_features_preserve_missing_values(applicants, tmp_path):
+    X = applicants[list(FEATURES)].iloc[:2].copy()
+    X.loc[:, list((FEATURES[2], FEATURES[6], FEATURES[8]))] = [1, 2, 3]
+    X.loc[X.index[1], FEATURES[2]] = 96
+    transformer = DatasetPreprocessor(tree_features=True).fit(X)
+    path = tmp_path / 'tree-preprocessing.joblib'
+    transformer.save(path)
+    result = joblib.load(path).transform(X)
+    assert result.iloc[0]['total_late'] == 6
+    assert np.isnan(result.iloc[1]['total_late'])
+    assert result.iloc[1]['max_late'] == 3
+    assert np.isnan(result.iloc[1][FEATURES[2]])
+
+
 @pytest.mark.parametrize('column,value', [('age', -1), ('MonthlyIncome', -1),
     ('DebtRatio', float('inf')), (FEATURES[2], 1.5), (TARGET, 2), (TARGET, None)])
 def test_invalid_values(applicants, column, value):
@@ -56,3 +70,17 @@ def test_zero_age_and_duplicate_row_index(applicants):
     applicants.index = [0] * len(applicants)
     with pytest.raises(ValueError, match='unique row index'):
         prepare_data(applicants)
+
+
+def test_duplicate_profiles_stay_in_one_split(applicants):
+    import pandas as pd
+    repeated = pd.concat([applicants, applicants.iloc[:10]], ignore_index=True)
+    # Identical feature profiles with conflicting outcomes must also stay together.
+    repeated.loc[len(applicants), TARGET] = 1 - repeated.loc[0, TARGET]
+    data = prepare_data(repeated)
+    hashes = pd.util.hash_pandas_object(validate_frame(repeated)[list(FEATURES)], index=False)
+    groups = [set(hashes.loc[X.index]) for X in [data.X_train, data.X_validation, data.X_test]]
+    assert groups[0].isdisjoint(groups[1])
+    assert groups[0].isdisjoint(groups[2])
+    assert groups[1].isdisjoint(groups[2])
+    assert sum(map(len, [data.X_train, data.X_validation, data.X_test])) == len(repeated)

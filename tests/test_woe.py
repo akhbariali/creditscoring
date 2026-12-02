@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from credit_scoring.features import WOETransformer
+from credit_scoring.preprocessing import FEATURES, TARGET, DatasetPreprocessor, prepare_data
 
 
 def test_woe_sign_smoothing_iv_and_frozen_bins():
@@ -33,3 +34,24 @@ def test_constant_missing_and_bad_labels():
         WOETransformer().fit(X, [1] * 4)
     with pytest.raises(ValueError):
         WOETransformer().fit(X, pd.Series(y, index=[3, 2, 1, 0]))
+
+
+def test_sparse_counts_preserve_minimum_cut():
+    X = pd.DataFrame({'late_count': [0.] * 90 + [1.] * 10})
+    y = pd.Series([0] * 90 + [1] * 10)
+    transformer = WOETransformer(bins=5).fit(X, y)
+    assert transformer.edges_['late_count'].tolist() == [0.]
+    result = transformer.transform(X)
+    assert result.loc[0, 'late_count'] > result.loc[99, 'late_count']
+
+
+def test_target_is_rejected_by_woe_and_absent_from_fitted_inputs(applicants):
+    with pytest.raises(ValueError, match='cannot be a WOE feature'):
+        WOETransformer().fit(applicants, applicants[TARGET])
+
+    data = prepare_data(applicants)
+    woe = WOETransformer().fit(data.X_train, data.y_train)
+    assert tuple(woe.iv_) == tuple(woe.transform(data.X_validation).columns) == FEATURES
+    raw = applicants.loc[data.X_train.index, list(FEATURES)]
+    tree = DatasetPreprocessor(tree_features=True).fit(raw, data.y_train)
+    assert TARGET not in tree.transform(raw)
