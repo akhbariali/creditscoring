@@ -26,7 +26,7 @@ The measured environment used scikit-learn 1.9.1, CatBoost 1.2.10, pandas 3.1.2,
 NumPy 2.5.5 and joblib 1.6.0 on Python 3.12. The artifact manifest enforces exact
 versions. The scripts use seed 42, write aggregate JSON and plots to
 `reports/model-improvement/`, and accept `--data` and `--output` overrides.
-The plot links below refer to these generated local files.
+Aggregate results and plots from the measured runs are also published in the repository.
 The input CSV SHA-256 is
 `1bd46da486a5708c58c7b01a034fae2a13b327f6f7b62ea7ba4fe3b5824b24ac`.
 The normalized SHA-256 is

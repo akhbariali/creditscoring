@@ -1,0 +1,43 @@
+{
+  "health": {
+    "status": "ready",
+    "model_version": "656450f116b27f87"
+  },
+  "single_status": 200,
+  "batch_status": 200,
+  "invalid_status": 422,
+  "sample_is_synthetic": true,
+  "sample_prediction": {
+    "pd": 0.03703749688227914,
+    "score": 581.1312985460155,
+    "risk_band": "LOW",
+    "model_version": "656450f116b27f87",
+    "recommendation": "APPROVE",
+    "policy": {
+      "approve_max_pd": 0.1,
+      "reject_min_pd": 0.3
+    },
+    "score_scale": {
+      "base_score": 600.0,
+      "base_odds": 50.0,
+      "pdo": 20.0
+    },
+    "explanation": {
+      "intercept": -2.619241455065159,
+      "contributions": {
+        "RevolvingUtilizationOfUnsecuredLines": 0.04951078845262979,
+        "age": 0.1070566447223631,
+        "NumberOfTime30-59DaysPastDueNotWorse": -0.2817118108037874,
+        "DebtRatio": -0.08567683416901882,
+        "MonthlyIncome": 0.02257275010509193,
+        "NumberOfOpenCreditLinesAndLoans": 0.005060290491667204,
+        "NumberOfTimes90DaysLate": -0.20782175981963594,
+        "NumberRealEstateLoansOrLines": -0.15482649531310338,
+        "NumberOfTime60-89DaysPastDueNotWorse": -0.1184381774028656,
+        "NumberOfDependents": 0.020292248317255415
+      },
+      "underlying_log_odds": -3.263223810484563,
+      "scale": "underlying logistic log odds; before optional PD calibration"
+    }
+  }
+}

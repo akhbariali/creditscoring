@@ -1,0 +1,52 @@
+{
+  "overall_default_rate": [
+    {
+      "dataset": "kaggle",
+      "labeled_count": 150000,
+      "defaults": 10026,
+      "default_rate": 0.06684
+    }
+  ],
+  "default_rate_by_band": [
+    {
+      "dataset": "kaggle",
+      "age_band": "35_to_59",
+      "labeled_count": 82442,
+      "default_rate": 0.07733922030033236
+    },
+    {
+      "dataset": "kaggle",
+      "age_band": "60_plus",
+      "labeled_count": 48318,
+      "default_rate": 0.031044331305103687
+    },
+    {
+      "dataset": "kaggle",
+      "age_band": "missing",
+      "labeled_count": 1,
+      "default_rate": 0.0
+    },
+    {
+      "dataset": "kaggle",
+      "age_band": "under_35",
+      "labeled_count": 19239,
+      "default_rate": 0.11175217007120952
+    }
+  ],
+  "segment_default_rate": [
+    {
+      "dataset": "kaggle",
+      "segment": "income_missing",
+      "labeled_count": 29731,
+      "defaults": 1669,
+      "default_rate": 0.05613669234132723
+    },
+    {
+      "dataset": "kaggle",
+      "segment": "income_reported",
+      "labeled_count": 120269,
+      "defaults": 8357,
+      "default_rate": 0.06948590243537403
+    }
+  ]
+}

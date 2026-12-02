@@ -10,7 +10,7 @@ The workflow ran locally on all 150,000 labeled Give Me Some Credit rows.
 The default boosted model achieved held-out ROC-AUC **0.8614** and average
 precision **0.3985** on 29,997 rows with disjoint feature-profile groups.
 See [measured results and limitations](docs/RUN_RESULTS.md).
-Data, fitted models and row-level reports remain local and are not shipped in Git.
+Aggregate reports and plots are published. Raw data, fitted model binaries and row-level predictions stay local.
 This project is not validated for real lending decisions.
 
 ## Setup
@@ -293,8 +293,7 @@ fixtures, temporary databases and temporary trained artifacts. CI runs them on
 Python 3.10 and 3.12. Without installation, base commands also work through
 `PYTHONPATH=src python3 -m credit_scoring.cli --help`.
 
-Keep raw/processed applicant data, databases, reports and model binaries out of
-Git. A license has not been selected; select one before redistribution. Data rights,
+Keep raw/processed applicant data, databases, row-level reports and model binaries out of Git. A license has not been selected; select one before redistribution. Data rights,
 point-in-time validation, privacy, fairness, stability, calibration monitoring and
 jurisdiction-specific legal review remain necessary for any real application.
 

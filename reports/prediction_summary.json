@@ -1,0 +1,18 @@
+{
+  "model_version": "656450f116b27f87",
+  "heldout_predictions_persisted": 29997,
+  "unlabeled_predictions": 101503,
+  "unlabeled_mean_pd": 0.06707057490879106,
+  "unlabeled_policy_counts": {
+    "APPROVE": 84345,
+    "MANUAL_REVIEW": 12463,
+    "REJECT": 4695
+  },
+  "heldout_mean_pd": 0.06771422474867156,
+  "heldout_policy_counts": {
+    "APPROVE": 24929,
+    "MANUAL_REVIEW": 3617,
+    "REJECT": 1451
+  },
+  "submitted_to_kaggle": false
+}

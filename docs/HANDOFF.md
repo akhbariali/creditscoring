@@ -1,0 +1,61 @@
+# Codex handoff
+
+Repository: [akhbariali/creditscoring](https://github.com/akhbariali/creditscoring), branch `main`.
+The Phase 1 implementation landed in commit `152a57e`. This is a portfolio
+project using Give Me Some Credit and a separate LendingClub ingestion adapter.
+
+## What is implemented
+
+- The original Python path covers preprocessing, profile-group splitting,
+  WOE/IV, baseline and boosted models, optional calibration, scorecards,
+  and FastAPI health, single and batch prediction. SQLite remains available.
+- The serving artifact is the revised histogram gradient booster
+  `eff28c346a6d9fd1`. CatBoost is an optional challenger. FastAPI contracts
+  were preserved throughout the research and Phase 1 work.
+- Research scripts reproduce audits, grouped CV, imbalance and calibration
+  comparisons, threshold analysis, repeated-seed stability, delinquency and
+  financial proxy ablations, and age/income subgroup results.
+- Phase 1 adds CSV/JSON/XML readers, column mapping, dataset-aware validation,
+  aggregate quality reports, a transactional PostgreSQL loader, migration
+  checksums, Docker Compose, and seven default, vintage and quality views.
+  The LendingClub adapter uses an explicit feature allowlist. It stores genuine
+  funding months and source statuses and leaves unknown application dates and
+  maturity or binary outcome fields null.
+
+## Verified results
+
+- All 150,000 labeled Give Me Some Credit rows passed ingestion validation,
+  with 10,026 positives and 29,731 missing income values.
+- The bounded LendingClub sample and source dictionary were inspected.
+  All 25 sampled rows validated. Their snapshot statuses cannot determine
+  fixed-horizon outcomes.
+- The full suite passed 51 tests with real PostgreSQL integration enabled.
+  CLI migration, load and analytics passed on synthetic fixtures. The existing
+  serving artifact passed FastAPI smoke checks.
+- Historical test revised model AP was 0.3985 and ROC-AUC 0.8614. At
+  the 3:1 cost cutoff precision was 41.97% and recall 47.43%.
+  Across five internal splits mean AP was 0.3951 for the revised model and
+  0.3947 for CatBoost. The old test has been inspected previously.
+- Validation AP was 0.4097 with all features, 0.3653 without the 90+ day count,
+  0.2699 without direct delinquency features, 0.1462 after additionally removing
+  utilization/debt-ratio measures, and 0.1147 after also removing account counts.
+  These experiments established predictive reliance. Feature timing remains
+  unverified.
+
+## How to resume
+
+1. Read the [English README](../README.md), [research report](MODEL_IMPROVEMENT_REPORT.md)
+   and [LendingClub investigation](LENDINGCLUB.md). Aggregate evidence and plot
+   files live in [reports](../reports/).
+2. Download the original Kaggle CSV locally. Use the README to install the
+   extras, start PostgreSQL, run migrations, and validate or ingest the data.
+   Set `CREDIT_SCORING_POSTGRES_TEST_DSN` for the PostgreSQL tests.
+3. Reproduce the serving artifact using the seed-42 training command in the
+   README. To preserve any existing local artifact, train into a separate
+   output directory first. Saved joblib binaries, raw and processed datasets,
+   row-level predictions, and local credentials are excluded from Git.
+4. Before proposing deployment changes, obtain decision-time feature versions
+   and reporting timestamps, confirmed borrower identities, and mature
+   outcomes for a fresh chronological cohort. The research report and
+   `scripts/temporal_validation.py` document the intended split and
+   point-in-time contract. Kaggle dates and borrower identities are unknown.

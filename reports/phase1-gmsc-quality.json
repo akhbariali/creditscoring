@@ -1,0 +1,28 @@
+{
+  "read": 150000,
+  "valid": 150000,
+  "errors": 0,
+  "examples": [],
+  "missing": {
+    "MonthlyIncome": 29731,
+    "NumberOfDependents": 3924,
+    "NumberOfTime30-59DaysPastDueNotWorse": 269,
+    "NumberOfTimes90DaysLate": 269,
+    "NumberOfTime60-89DaysPastDueNotWorse": 269,
+    "age": 1
+  },
+  "warnings": {
+    "outlier:DebtRatio": 28877,
+    "outlier:MonthlyIncome": 70,
+    "outlier:RevolvingUtilizationOfUnsecuredLines": 371,
+    "repeated_payload": 609,
+    "sentinel:NumberOfTime30-59DaysPastDueNotWorse": 269,
+    "sentinel:NumberOfTimes90DaysLate": 269,
+    "sentinel:NumberOfTime60-89DaysPastDueNotWorse": 269,
+    "sentinel:age": 1
+  },
+  "outcomes": {
+    "1": 10026,
+    "0": 139974
+  }
+}

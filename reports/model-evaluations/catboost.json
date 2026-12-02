@@ -1,0 +1,1244 @@
+{
+  "metadata": {
+    "artifact_version": 1,
+    "model_version": "cb2a3430bfc4c067",
+    "preprocessing_version": "1",
+    "features": [
+      "RevolvingUtilizationOfUnsecuredLines",
+      "age",
+      "NumberOfTime30-59DaysPastDueNotWorse",
+      "DebtRatio",
+      "MonthlyIncome",
+      "NumberOfOpenCreditLinesAndLoans",
+      "NumberOfTimes90DaysLate",
+      "NumberRealEstateLoansOrLines",
+      "NumberOfTime60-89DaysPastDueNotWorse",
+      "NumberOfDependents"
+    ],
+    "python": [
+      "3",
+      "12"
+    ],
+    "calibrated": false,
+    "target": "SeriousDlqin2yrs",
+    "horizon_years": 2,
+    "training_version": "0.2.1",
+    "dependencies": {
+      "scikit-learn": "1.9.1",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "joblib": "1.6.0",
+      "catboost": "1.2.10"
+    },
+    "dataset_sha256": "bed68f76d5ef8ffca62bbe6931f1a73699cec58e40bfb64c3ba7e381c9d4bcd9",
+    "seed": 42,
+    "calibration_requested": true,
+    "model_family": "catboost",
+    "false_negative_cost": 3.0,
+    "false_positive_cost": 1.0
+  },
+  "data_quality": {
+    "all": {
+      "rows": 150000,
+      "missing_fraction": {
+        "RevolvingUtilizationOfUnsecuredLines": 0.0,
+        "age": 6.666666666666667e-06,
+        "NumberOfTime30-59DaysPastDueNotWorse": 0.0017933333333333334,
+        "DebtRatio": 0.0,
+        "MonthlyIncome": 0.19820666666666667,
+        "NumberOfOpenCreditLinesAndLoans": 0.0,
+        "NumberOfTimes90DaysLate": 0.0017933333333333334,
+        "NumberRealEstateLoansOrLines": 0.0,
+        "NumberOfTime60-89DaysPastDueNotWorse": 0.0017933333333333334,
+        "NumberOfDependents": 0.02616
+      },
+      "quantiles": {
+        "RevolvingUtilizationOfUnsecuredLines": {
+          "0.0": 0.0,
+          "0.5": 0.154180737,
+          "0.99": 1.0929557681,
+          "1.0": 50708.0
+        },
+        "age": {
+          "0.0": 21.0,
+          "0.5": 52.0,
+          "0.99": 87.0,
+          "1.0": 109.0
+        },
+        "NumberOfTime30-59DaysPastDueNotWorse": {
+          "0.0": 0.0,
+          "0.5": 0.0,
+          "0.99": 3.0,
+          "1.0": 13.0
+        },
+        "DebtRatio": {
+          "0.0": 0.0,
+          "0.5": 0.366507841,
+          "0.99": 4979.04,
+          "1.0": 329664.0
+        },
+        "MonthlyIncome": {
+          "0.0": 0.0,
+          "0.5": 5400.0,
+          "0.99": 25000.0,
+          "1.0": 3008750.0
+        },
+        "NumberOfOpenCreditLinesAndLoans": {
+          "0.0": 0.0,
+          "0.5": 8.0,
+          "0.99": 24.0,
+          "1.0": 58.0
+        },
+        "NumberOfTimes90DaysLate": {
+          "0.0": 0.0,
+          "0.5": 0.0,
+          "0.99": 2.0,
+          "1.0": 17.0
+        },
+        "NumberRealEstateLoansOrLines": {
+          "0.0": 0.0,
+          "0.5": 1.0,
+          "0.99": 4.0,
+          "1.0": 54.0
+        },
+        "NumberOfTime60-89DaysPastDueNotWorse": {
+          "0.0": 0.0,
+          "0.5": 0.0,
+          "0.99": 2.0,
+          "1.0": 11.0
+        },
+        "NumberOfDependents": {
+          "0.0": 0.0,
+          "0.5": 0.0,
+          "0.99": 4.0,
+          "1.0": 20.0
+        }
+      },
+      "default_rate": 0.06684
+    },
+    "seed": 42,
+    "split_strategy": "stratified_feature_profile_groups",
+    "splits": {
+      "train": 90019,
+      "validation": 29984,
+      "test": 29997
+    },
+    "split_default_rates": {
+      "train": 0.06686366211577556,
+      "validation": 0.06676894343649947,
+      "test": 0.06684001733506684
+    }
+  },
+  "validation": {
+    "logistic": {
+      "roc_auc": 0.8531752983632763,
+      "pr_auc": 0.35259992508255705,
+      "precision": 0.5307086614173229,
+      "recall": 0.16833166833166832,
+      "confusion_matrix": [
+        [
+          27684,
+          298
+        ],
+        [
+          1665,
+          337
+        ]
+      ],
+      "ks": 0.5580227434633839,
+      "brier": 0.05123232468440576,
+      "log_loss": 0.18546218473616355,
+      "ece": 0.006254590257683462,
+      "calibration_bins": [
+        {
+          "bin": 0,
+          "count": 25036,
+          "mean_pd": 0.028991945296587374,
+          "observed_rate": 0.028478990254034192
+        },
+        {
+          "bin": 1,
+          "count": 2609,
+          "mean_pd": 0.12998514664793206,
+          "observed_rate": 0.14526638558834803
+        },
+        {
+          "bin": 2,
+          "count": 934,
+          "mean_pd": 0.24293593151068188,
+          "observed_rate": 0.284796573875803
+        },
+        {
+          "bin": 3,
+          "count": 495,
+          "mean_pd": 0.34344222692663695,
+          "observed_rate": 0.37373737373737376
+        },
+        {
+          "bin": 4,
+          "count": 275,
+          "mean_pd": 0.450462490453161,
+          "observed_rate": 0.44363636363636366
+        },
+        {
+          "bin": 5,
+          "count": 274,
+          "mean_pd": 0.5589168073556434,
+          "observed_rate": 0.4635036496350365
+        },
+        {
+          "bin": 6,
+          "count": 132,
+          "mean_pd": 0.6397440957495751,
+          "observed_rate": 0.553030303030303
+        },
+        {
+          "bin": 7,
+          "count": 151,
+          "mean_pd": 0.7561637937267429,
+          "observed_rate": 0.5827814569536424
+        },
+        {
+          "bin": 8,
+          "count": 78,
+          "mean_pd": 0.8216058746588296,
+          "observed_rate": 0.6282051282051282
+        }
+      ],
+      "threshold": 0.5,
+      "rows": 29984,
+      "default_rate": 0.06676894343649947
+    },
+    "random_forest": {
+      "roc_auc": 0.8566597793600867,
+      "pr_auc": 0.37710399156924534,
+      "precision": 0.5448504983388704,
+      "recall": 0.16383616383616384,
+      "confusion_matrix": [
+        [
+          27708,
+          274
+        ],
+        [
+          1674,
+          328
+        ]
+      ],
+      "ks": 0.5637016832070796,
+      "brier": 0.04984395520201971,
+      "log_loss": 0.18959528587646954,
+      "ece": 0.00575179603605316,
+      "calibration_bins": [
+        {
+          "bin": 0,
+          "count": 24502,
+          "mean_pd": 0.02316022221015458,
+          "observed_rate": 0.025018365847685905
+        },
+        {
+          "bin": 1,
+          "count": 2534,
+          "mean_pd": 0.14046068725254915,
+          "observed_rate": 0.12194159431728492
+        },
+        {
+          "bin": 2,
+          "count": 1168,
+          "mean_pd": 0.2470768577595551,
+          "observed_rate": 0.24743150684931506
+        },
+        {
+          "bin": 3,
+          "count": 732,
+          "mean_pd": 0.3453561608376543,
+          "observed_rate": 0.32103825136612024
+        },
+        {
+          "bin": 4,
+          "count": 446,
+          "mean_pd": 0.4491377072960923,
+          "observed_rate": 0.5112107623318386
+        },
+        {
+          "bin": 5,
+          "count": 332,
+          "mean_pd": 0.5443097551133106,
+          "observed_rate": 0.5090361445783133
+        },
+        {
+          "bin": 6,
+          "count": 194,
+          "mean_pd": 0.6420014472970851,
+          "observed_rate": 0.5360824742268041
+        },
+        {
+          "bin": 7,
+          "count": 67,
+          "mean_pd": 0.7373015208177173,
+          "observed_rate": 0.7164179104477612
+        },
+        {
+          "bin": 8,
+          "count": 9,
+          "mean_pd": 0.8275990729199705,
+          "observed_rate": 0.7777777777777778
+        }
+      ],
+      "threshold": 0.5,
+      "rows": 29984,
+      "default_rate": 0.06676894343649947
+    },
+    "hist_gradient_boosting": {
+      "roc_auc": 0.86715792070127,
+      "pr_auc": 0.4097026880384936,
+      "precision": 0.6031007751937985,
+      "recall": 0.1943056943056943,
+      "confusion_matrix": [
+        [
+          27726,
+          256
+        ],
+        [
+          1613,
+          389
+        ]
+      ],
+      "ks": 0.5818661004494755,
+      "brier": 0.04858315859416648,
+      "log_loss": 0.17621793075900066,
+      "ece": 0.0012279089399317438,
+      "calibration_bins": [
+        {
+          "bin": 0,
+          "count": 25147,
+          "mean_pd": 0.02605158140776326,
+          "observed_rate": 0.026086610728913984
+        },
+        {
+          "bin": 1,
+          "count": 2174,
+          "mean_pd": 0.13951296577265968,
+          "observed_rate": 0.13845446182152715
+        },
+        {
+          "bin": 2,
+          "count": 917,
+          "mean_pd": 0.24541820861140223,
+          "observed_rate": 0.24536532170119957
+        },
+        {
+          "bin": 3,
+          "count": 670,
+          "mean_pd": 0.3466089586048605,
+          "observed_rate": 0.3358208955223881
+        },
+        {
+          "bin": 4,
+          "count": 431,
+          "mean_pd": 0.4509382608885012,
+          "observed_rate": 0.4779582366589327
+        },
+        {
+          "bin": 5,
+          "count": 365,
+          "mean_pd": 0.5481526935565657,
+          "observed_rate": 0.5561643835616439
+        },
+        {
+          "bin": 6,
+          "count": 222,
+          "mean_pd": 0.6497506622899154,
+          "observed_rate": 0.6216216216216216
+        },
+        {
+          "bin": 7,
+          "count": 58,
+          "mean_pd": 0.7319908840173974,
+          "observed_rate": 0.8275862068965517
+        }
+      ],
+      "threshold": 0.5,
+      "rows": 29984,
+      "default_rate": 0.06676894343649947
+    },
+    "catboost": {
+      "roc_auc": 0.8668702286206396,
+      "pr_auc": 0.412153426281936,
+      "precision": 0.6071964017991005,
+      "recall": 0.2022977022977023,
+      "confusion_matrix": [
+        [
+          27720,
+          262
+        ],
+        [
+          1597,
+          405
+        ]
+      ],
+      "ks": 0.5842559627492798,
+      "brier": 0.04854861517104929,
+      "log_loss": 0.17615845792011356,
+      "ece": 0.0018482340426455388,
+      "calibration_bins": [
+        {
+          "bin": 0,
+          "count": 25090,
+          "mean_pd": 0.02575609681514696,
+          "observed_rate": 0.025428457552809883
+        },
+        {
+          "bin": 1,
+          "count": 2299,
+          "mean_pd": 0.13840400394679556,
+          "observed_rate": 0.14441061331013483
+        },
+        {
+          "bin": 2,
+          "count": 885,
+          "mean_pd": 0.24688458659774404,
+          "observed_rate": 0.2598870056497175
+        },
+        {
+          "bin": 3,
+          "count": 629,
+          "mean_pd": 0.34617066851368034,
+          "observed_rate": 0.3481717011128776
+        },
+        {
+          "bin": 4,
+          "count": 414,
+          "mean_pd": 0.4478667187692979,
+          "observed_rate": 0.42995169082125606
+        },
+        {
+          "bin": 5,
+          "count": 351,
+          "mean_pd": 0.5452800483941826,
+          "observed_rate": 0.5527065527065527
+        },
+        {
+          "bin": 6,
+          "count": 200,
+          "mean_pd": 0.643902700352044,
+          "observed_rate": 0.62
+        },
+        {
+          "bin": 7,
+          "count": 93,
+          "mean_pd": 0.7355468574361728,
+          "observed_rate": 0.6989247311827957
+        },
+        {
+          "bin": 8,
+          "count": 22,
+          "mean_pd": 0.8491318785867649,
+          "observed_rate": 0.9545454545454546
+        },
+        {
+          "bin": 9,
+          "count": 1,
+          "mean_pd": 0.9070259167572451,
+          "observed_rate": 1.0
+        }
+      ],
+      "threshold": 0.5,
+      "rows": 29984,
+      "default_rate": 0.06676894343649947
+    },
+    "calibrated_catboost": {
+      "roc_auc": 0.8668702286206396,
+      "pr_auc": 0.412153426281936,
+      "precision": 0.5827067669172933,
+      "recall": 0.23226773226773226,
+      "confusion_matrix": [
+        [
+          27649,
+          333
+        ],
+        [
+          1537,
+          465
+        ]
+      ],
+      "ks": 0.5842559627492798,
+      "brier": 0.0500382175598656,
+      "log_loss": 0.18674196972528248,
+      "ece": 0.009507692954028745,
+      "calibration_bins": [
+        {
+          "bin": 0,
+          "count": 27125,
+          "mean_pd": 0.036045147653704784,
+          "observed_rate": 0.034211981566820274
+        },
+        {
+          "bin": 1,
+          "count": 1040,
+          "mean_pd": 0.1403440406627771,
+          "observed_rate": 0.2201923076923077
+        },
+        {
+          "bin": 2,
+          "count": 497,
+          "mean_pd": 0.24597704761472858,
+          "observed_rate": 0.352112676056338
+        },
+        {
+          "bin": 3,
+          "count": 302,
+          "mean_pd": 0.3470320340311828,
+          "observed_rate": 0.3543046357615894
+        },
+        {
+          "bin": 4,
+          "count": 222,
+          "mean_pd": 0.4485618474011353,
+          "observed_rate": 0.44144144144144143
+        },
+        {
+          "bin": 5,
+          "count": 210,
+          "mean_pd": 0.5524009696139706,
+          "observed_rate": 0.45714285714285713
+        },
+        {
+          "bin": 6,
+          "count": 206,
+          "mean_pd": 0.6489865182057591,
+          "observed_rate": 0.5728155339805825
+        },
+        {
+          "bin": 7,
+          "count": 178,
+          "mean_pd": 0.749993864660739,
+          "observed_rate": 0.6179775280898876
+        },
+        {
+          "bin": 8,
+          "count": 157,
+          "mean_pd": 0.8527022768822498,
+          "observed_rate": 0.6369426751592356
+        },
+        {
+          "bin": 9,
+          "count": 47,
+          "mean_pd": 0.9301443145868935,
+          "observed_rate": 0.8723404255319149
+        }
+      ],
+      "threshold": 0.5,
+      "rows": 29984,
+      "default_rate": 0.06676894343649947
+    }
+  },
+  "selected_validation": {
+    "roc_auc": 0.8668702286206396,
+    "pr_auc": 0.412153426281936,
+    "precision": 0.4421052631578947,
+    "recall": 0.46153846153846156,
+    "confusion_matrix": [
+      [
+        26816,
+        1166
+      ],
+      [
+        1078,
+        924
+      ]
+    ],
+    "ks": 0.5842559627492798,
+    "brier": 0.04854861517104929,
+    "log_loss": 0.17615845792011356,
+    "ece": 0.0018482340426455388,
+    "calibration_bins": [
+      {
+        "bin": 0,
+        "count": 25090,
+        "mean_pd": 0.02575609681514696,
+        "observed_rate": 0.025428457552809883
+      },
+      {
+        "bin": 1,
+        "count": 2299,
+        "mean_pd": 0.13840400394679556,
+        "observed_rate": 0.14441061331013483
+      },
+      {
+        "bin": 2,
+        "count": 885,
+        "mean_pd": 0.24688458659774404,
+        "observed_rate": 0.2598870056497175
+      },
+      {
+        "bin": 3,
+        "count": 629,
+        "mean_pd": 0.34617066851368034,
+        "observed_rate": 0.3481717011128776
+      },
+      {
+        "bin": 4,
+        "count": 414,
+        "mean_pd": 0.4478667187692979,
+        "observed_rate": 0.42995169082125606
+      },
+      {
+        "bin": 5,
+        "count": 351,
+        "mean_pd": 0.5452800483941826,
+        "observed_rate": 0.5527065527065527
+      },
+      {
+        "bin": 6,
+        "count": 200,
+        "mean_pd": 0.643902700352044,
+        "observed_rate": 0.62
+      },
+      {
+        "bin": 7,
+        "count": 93,
+        "mean_pd": 0.7355468574361728,
+        "observed_rate": 0.6989247311827957
+      },
+      {
+        "bin": 8,
+        "count": 22,
+        "mean_pd": 0.8491318785867649,
+        "observed_rate": 0.9545454545454546
+      },
+      {
+        "bin": 9,
+        "count": 1,
+        "mean_pd": 0.9070259167572451,
+        "observed_rate": 1.0
+      }
+    ],
+    "threshold": 0.2510536431527692,
+    "rows": 29984,
+    "default_rate": 0.06676894343649947
+  },
+  "deployment_choice": "Serving family: catboost.",
+  "calibration_rule": "Optional training-only three-fold grouped sigmoid calibration; retain only if validation Brier improves.",
+  "thresholds": {
+    "selected_threshold": 0.2510536431527692,
+    "false_negative_cost": 3.0,
+    "false_positive_cost": 1.0,
+    "candidates": [
+      {
+        "threshold": 0.0,
+        "false_negatives": 0,
+        "false_positives": 27982,
+        "mean_cost": 0.9332310565635006
+      },
+      {
+        "threshold": 0.0054551631498563355,
+        "false_negatives": 9,
+        "false_positives": 26358,
+        "mean_cost": 0.8799693169690501
+      },
+      {
+        "threshold": 0.006433950183085513,
+        "false_negatives": 18,
+        "false_positives": 24819,
+        "mean_cost": 0.8295424226254002
+      },
+      {
+        "threshold": 0.0075352904444725595,
+        "false_negatives": 27,
+        "false_positives": 23324,
+        "mean_cost": 0.780582977588047
+      },
+      {
+        "threshold": 0.008760841591029985,
+        "false_negatives": 40,
+        "false_positives": 21840,
+        "mean_cost": 0.7323906083244397
+      },
+      {
+        "threshold": 0.010005405784964687,
+        "false_negatives": 51,
+        "false_positives": 20360,
+        "mean_cost": 0.6841315368196371
+      },
+      {
+        "threshold": 0.011351208441209255,
+        "false_negatives": 62,
+        "false_positives": 18875,
+        "mean_cost": 0.6357057097118464
+      },
+      {
+        "threshold": 0.01288891311605416,
+        "false_negatives": 74,
+        "false_positives": 17392,
+        "mean_cost": 0.5874466382070438
+      },
+      {
+        "threshold": 0.01470203328109888,
+        "false_negatives": 91,
+        "false_positives": 15925,
+        "mean_cost": 0.5402214514407684
+      },
+      {
+        "threshold": 0.017180196324755512,
+        "false_negatives": 112,
+        "false_positives": 14465,
+        "mean_cost": 0.4936299359658485
+      },
+      {
+        "threshold": 0.02052140886715191,
+        "false_negatives": 140,
+        "false_positives": 13013,
+        "mean_cost": 0.4480056029882604
+      },
+      {
+        "threshold": 0.025290785217953936,
+        "false_negatives": 178,
+        "false_positives": 11571,
+        "mean_cost": 0.40371531483457845
+      },
+      {
+        "threshold": 0.031966590154338684,
+        "false_negatives": 223,
+        "false_positives": 10134,
+        "mean_cost": 0.3602921558164354
+      },
+      {
+        "threshold": 0.04040754350673546,
+        "false_negatives": 271,
+        "false_positives": 8694,
+        "mean_cost": 0.31706910352187834
+      },
+      {
+        "threshold": 0.05064278252131453,
+        "false_negatives": 335,
+        "false_positives": 7271,
+        "mean_cost": 0.2760138740661686
+      },
+      {
+        "threshold": 0.06401404686907498,
+        "false_negatives": 416,
+        "false_positives": 5856,
+        "mean_cost": 0.23692636072572038
+      },
+      {
+        "threshold": 0.08258600109272718,
+        "false_negatives": 542,
+        "false_positives": 4486,
+        "mean_cost": 0.20384204909284953
+      },
+      {
+        "threshold": 0.10919682386299277,
+        "false_negatives": 696,
+        "false_positives": 3147,
+        "mean_cost": 0.17459311632870864
+      },
+      {
+        "threshold": 0.1737073779933819,
+        "false_negatives": 901,
+        "false_positives": 1863,
+        "mean_cost": 0.1522812166488794
+      },
+      {
+        "threshold": 0.2510536431527692,
+        "false_negatives": 1078,
+        "false_positives": 1166,
+        "mean_cost": 0.14674493062966915
+      },
+      {
+        "threshold": 0.3317210310161043,
+        "false_negatives": 1281,
+        "false_positives": 760,
+        "mean_cost": 0.15351520811099253
+      },
+      {
+        "threshold": 1.0,
+        "false_negatives": 2002,
+        "false_positives": 0,
+        "mean_cost": 0.2003068303094984
+      }
+    ]
+  },
+  "iv": {
+    "RevolvingUtilizationOfUnsecuredLines": 1.078086898720431,
+    "age": 0.2617414551444033,
+    "NumberOfTime30-59DaysPastDueNotWorse": 0.6250338401761907,
+    "DebtRatio": 0.06041684281766626,
+    "MonthlyIncome": 0.07272775199005047,
+    "NumberOfOpenCreditLinesAndLoans": 0.04314660926859155,
+    "NumberOfTimes90DaysLate": 0.7854566460132467,
+    "NumberRealEstateLoansOrLines": 0.05437113551858377,
+    "NumberOfTime60-89DaysPastDueNotWorse": 0.5157976495626061,
+    "NumberOfDependents": 0.03070322942348242
+  },
+  "bins": [
+    {
+      "feature": "RevolvingUtilizationOfUnsecuredLines",
+      "bin": "0",
+      "good": 17677,
+      "bad": 327,
+      "woe": 1.3531267859713434,
+      "iv": 0.21116218338632312
+    },
+    {
+      "feature": "RevolvingUtilizationOfUnsecuredLines",
+      "bin": "1",
+      "good": 17714,
+      "bad": 290,
+      "woe": 1.475102133509177,
+      "iv": 0.2399100001684214
+    },
+    {
+      "feature": "RevolvingUtilizationOfUnsecuredLines",
+      "bin": "2",
+      "good": 17470,
+      "bad": 533,
+      "woe": 0.8533768700372621,
+      "iv": 0.1018785929352321
+    },
+    {
+      "feature": "RevolvingUtilizationOfUnsecuredLines",
+      "bin": "3",
+      "good": 16711,
+      "bad": 1293,
+      "woe": -0.07668769989034897,
+      "iv": 0.001215992786660284
+    },
+    {
+      "feature": "RevolvingUtilizationOfUnsecuredLines",
+      "bin": "4",
+      "good": 14428,
+      "bad": 3576,
+      "woe": -1.2406123337194046,
+      "iv": 0.5237169988910512
+    },
+    {
+      "feature": "RevolvingUtilizationOfUnsecuredLines",
+      "bin": "missing",
+      "good": 0,
+      "bad": 0,
+      "woe": -2.635433082431746,
+      "iv": 0.00020313055274309502
+    },
+    {
+      "feature": "age",
+      "bin": "0",
+      "good": 17214,
+      "bad": 2066,
+      "woe": -0.5155373854706968,
+      "iv": 0.07126335873285808
+    },
+    {
+      "feature": "age",
+      "bin": "1",
+      "good": 16820,
+      "bad": 1528,
+      "woe": -0.23712156416146782,
+      "iv": 0.012705550283091394
+    },
+    {
+      "feature": "age",
+      "bin": "2",
+      "good": 16184,
+      "bad": 1253,
+      "woe": -0.07731872694891881,
+      "iv": 0.001197489190755058
+    },
+    {
+      "feature": "age",
+      "bin": "3",
+      "good": 17156,
+      "bad": 765,
+      "woe": 0.4741700920052852,
+      "iv": 0.03656776830574887
+    },
+    {
+      "feature": "age",
+      "bin": "4",
+      "good": 16626,
+      "bad": 407,
+      "woe": 1.0732790719052199,
+      "iv": 0.1398041580792068
+    },
+    {
+      "feature": "age",
+      "bin": "missing",
+      "good": 0,
+      "bad": 0,
+      "woe": -2.635433082431746,
+      "iv": 0.00020313055274309502
+    },
+    {
+      "feature": "NumberOfTime30-59DaysPastDueNotWorse",
+      "bin": "0",
+      "good": 72625,
+      "bad": 3104,
+      "woe": 0.5167990845305518,
+      "iv": 0.18032102026759936
+    },
+    {
+      "feature": "NumberOfTime30-59DaysPastDueNotWorse",
+      "bin": "1",
+      "good": 11375,
+      "bad": 2915,
+      "woe": -1.2742437552417392,
+      "iv": 0.4445096172883528
+    },
+    {
+      "feature": "NumberOfTime30-59DaysPastDueNotWorse",
+      "bin": "missing",
+      "good": 0,
+      "bad": 0,
+      "woe": -2.635664343476597,
+      "iv": 0.00020320262023851353
+    },
+    {
+      "feature": "DebtRatio",
+      "bin": "0",
+      "good": 16902,
+      "bad": 1102,
+      "woe": 0.09444812921208594,
+      "iv": 0.001712754536915722
+    },
+    {
+      "feature": "DebtRatio",
+      "bin": "1",
+      "good": 16969,
+      "bad": 1035,
+      "woe": 0.16110013076724636,
+      "iv": 0.004842315975974311
+    },
+    {
+      "feature": "DebtRatio",
+      "bin": "2",
+      "good": 16911,
+      "bad": 1092,
+      "woe": 0.10409213346542526,
+      "iv": 0.002071647618770969
+    },
+    {
+      "feature": "DebtRatio",
+      "bin": "3",
+      "good": 16217,
+      "bad": 1787,
+      "woe": -0.43016017191269823,
+      "iv": 0.044637598446290234
+    },
+    {
+      "feature": "DebtRatio",
+      "bin": "4",
+      "good": 17001,
+      "bad": 1003,
+      "woe": 0.19437460377182747,
+      "iv": 0.006949395686971927
+    },
+    {
+      "feature": "DebtRatio",
+      "bin": "missing",
+      "good": 0,
+      "bad": 0,
+      "woe": -2.635433082431746,
+      "iv": 0.00020313055274309502
+    },
+    {
+      "feature": "MonthlyIncome",
+      "bin": "0",
+      "good": 16351,
+      "bad": 1673,
+      "woe": -0.35603068784660424,
+      "iv": 0.029637399366581076
+    },
+    {
+      "feature": "MonthlyIncome",
+      "bin": "1",
+      "good": 16605,
+      "bad": 1414,
+      "woe": -0.17247522840363513,
+      "iv": 0.00641802356562859
+    },
+    {
+      "feature": "MonthlyIncome",
+      "bin": "2",
+      "good": 17111,
+      "bad": 1041,
+      "woe": 0.16365568794124102,
+      "iv": 0.005032718764154925
+    },
+    {
+      "feature": "MonthlyIncome",
+      "bin": "3",
+      "good": 16739,
+      "bad": 1081,
+      "woe": 0.10398914719427631,
+      "iv": 0.0020466257113999037
+    },
+    {
+      "feature": "MonthlyIncome",
+      "bin": "4",
+      "good": 17194,
+      "bad": 810,
+      "woe": 0.41926042061569735,
+      "iv": 0.029389854029542868
+    },
+    {
+      "feature": "MonthlyIncome",
+      "bin": "missing",
+      "good": 0,
+      "bad": 0,
+      "woe": -2.635433082431746,
+      "iv": 0.00020313055274309502
+    },
+    {
+      "feature": "NumberOfOpenCreditLinesAndLoans",
+      "bin": "0",
+      "good": 18221,
+      "bad": 1835,
+      "woe": -0.3401477908303138,
+      "iv": 0.02989361579467707
+    },
+    {
+      "feature": "NumberOfOpenCreditLinesAndLoans",
+      "bin": "1",
+      "good": 15105,
+      "bad": 953,
+      "woe": 0.1272416874226857,
+      "iv": 0.002733769562054015
+    },
+    {
+      "feature": "NumberOfOpenCreditLinesAndLoans",
+      "bin": "2",
+      "good": 21091,
+      "bad": 1249,
+      "woe": 0.19069356199222715,
+      "iv": 0.008312544478794405
+    },
+    {
+      "feature": "NumberOfOpenCreditLinesAndLoans",
+      "bin": "3",
+      "good": 14099,
+      "bad": 908,
+      "woe": 0.10666664447662409,
+      "iv": 0.0018113804772267822
+    },
+    {
+      "feature": "NumberOfOpenCreditLinesAndLoans",
+      "bin": "4",
+      "good": 15484,
+      "bad": 1074,
+      "woe": 0.03255100405944342,
+      "iv": 0.00019216840309617807
+    },
+    {
+      "feature": "NumberOfOpenCreditLinesAndLoans",
+      "bin": "missing",
+      "good": 0,
+      "bad": 0,
+      "woe": -2.635433082431746,
+      "iv": 0.00020313055274309502
+    },
+    {
+      "feature": "NumberOfTimes90DaysLate",
+      "bin": "0",
+      "good": 81185,
+      "bad": 4035,
+      "woe": 0.3659421065343978,
+      "iv": 0.10838605931881806
+    },
+    {
+      "feature": "NumberOfTimes90DaysLate",
+      "bin": "1",
+      "good": 2815,
+      "bad": 1984,
+      "woe": -2.2858914710050438,
+      "iv": 0.6768673840741901
+    },
+    {
+      "feature": "NumberOfTimes90DaysLate",
+      "bin": "missing",
+      "good": 0,
+      "bad": 0,
+      "woe": -2.635664343476597,
+      "iv": 0.00020320262023851353
+    },
+    {
+      "feature": "NumberRealEstateLoansOrLines",
+      "bin": "0",
+      "good": 30886,
+      "bad": 2814,
+      "woe": -0.23997559327457152,
+      "iv": 0.02393107828705023
+    },
+    {
+      "feature": "NumberRealEstateLoansOrLines",
+      "bin": "1",
+      "good": 29689,
+      "bad": 1652,
+      "woe": 0.25299399261625694,
+      "iv": 0.019987190512982523
+    },
+    {
+      "feature": "NumberRealEstateLoansOrLines",
+      "bin": "2",
+      "good": 17905,
+      "bad": 1063,
+      "woe": 0.18803240997610965,
+      "iv": 0.006870186875449669
+    },
+    {
+      "feature": "NumberRealEstateLoansOrLines",
+      "bin": "3",
+      "good": 5520,
+      "bad": 490,
+      "woe": -0.21471172671302732,
+      "iv": 0.003379525272463147
+    },
+    {
+      "feature": "NumberRealEstateLoansOrLines",
+      "bin": "missing",
+      "good": 0,
+      "bad": 0,
+      "woe": -2.6355101625868014,
+      "iv": 0.00020315457063819516
+    },
+    {
+      "feature": "NumberOfTime60-89DaysPastDueNotWorse",
+      "bin": "0",
+      "good": 81161,
+      "bad": 4465,
+      "woe": 0.26439546317926566,
+      "iv": 0.059350244460854774
+    },
+    {
+      "feature": "NumberOfTime60-89DaysPastDueNotWorse",
+      "bin": "1",
+      "good": 2839,
+      "bad": 1554,
+      "woe": -2.0331903136579186,
+      "iv": 0.4562442024815128
+    },
+    {
+      "feature": "NumberOfTime60-89DaysPastDueNotWorse",
+      "bin": "missing",
+      "good": 0,
+      "bad": 0,
+      "woe": -2.635664343476597,
+      "iv": 0.00020320262023851353
+    },
+    {
+      "feature": "NumberOfDependents",
+      "bin": "0",
+      "good": 51219,
+      "bad": 3170,
+      "woe": 0.14664376515262081,
+      "iv": 0.012196035792519384
+    },
+    {
+      "feature": "NumberOfDependents",
+      "bin": "1",
+      "good": 25547,
+      "bad": 2133,
+      "woe": -0.15281160874306063,
+      "iv": 0.007673200946460995
+    },
+    {
+      "feature": "NumberOfDependents",
+      "bin": "2",
+      "good": 7234,
+      "bad": 716,
+      "woe": -0.3233489686924605,
+      "iv": 0.010630814091365787
+    },
+    {
+      "feature": "NumberOfDependents",
+      "bin": "missing",
+      "good": 0,
+      "bad": 0,
+      "woe": -2.6355872496013704,
+      "iv": 0.00020317859313625264
+    }
+  ],
+  "test": {
+    "roc_auc": 0.8617558525806092,
+    "pr_auc": 0.3996744242307963,
+    "precision": 0.4261682242990654,
+    "recall": 0.45486284289276807,
+    "confusion_matrix": [
+      [
+        26764,
+        1228
+      ],
+      [
+        1093,
+        912
+      ]
+    ],
+    "ks": 0.5743161209579651,
+    "brier": 0.048997637838158734,
+    "log_loss": 0.17829539148974738,
+    "ece": 0.0022591236265337303,
+    "calibration_bins": [
+      {
+        "bin": 0,
+        "count": 25066,
+        "mean_pd": 0.025821393849818918,
+        "observed_rate": 0.025373015239767014
+      },
+      {
+        "bin": 1,
+        "count": 2279,
+        "mean_pd": 0.139421392501386,
+        "observed_rate": 0.14436156208863538
+      },
+      {
+        "bin": 2,
+        "count": 906,
+        "mean_pd": 0.2458091300288085,
+        "observed_rate": 0.26269315673289184
+      },
+      {
+        "bin": 3,
+        "count": 636,
+        "mean_pd": 0.34728003236656724,
+        "observed_rate": 0.330188679245283
+      },
+      {
+        "bin": 4,
+        "count": 463,
+        "mean_pd": 0.4481509351082626,
+        "observed_rate": 0.4449244060475162
+      },
+      {
+        "bin": 5,
+        "count": 320,
+        "mean_pd": 0.5496405451029946,
+        "observed_rate": 0.521875
+      },
+      {
+        "bin": 6,
+        "count": 206,
+        "mean_pd": 0.6471664844982381,
+        "observed_rate": 0.6504854368932039
+      },
+      {
+        "bin": 7,
+        "count": 89,
+        "mean_pd": 0.7366883885729676,
+        "observed_rate": 0.6853932584269663
+      },
+      {
+        "bin": 8,
+        "count": 29,
+        "mean_pd": 0.8349093029243984,
+        "observed_rate": 0.7241379310344828
+      },
+      {
+        "bin": 9,
+        "count": 3,
+        "mean_pd": 0.912666677351616,
+        "observed_rate": 1.0
+      }
+    ],
+    "threshold": 0.2510536431527692,
+    "rows": 29997,
+    "default_rate": 0.06684001733506684
+  }
+}

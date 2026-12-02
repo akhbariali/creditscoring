@@ -1,0 +1,42 @@
+{
+  "rows": 150000,
+  "defaults": 10026,
+  "default_rate": 0.06684,
+  "missing_raw": {
+    "RevolvingUtilizationOfUnsecuredLines": 0,
+    "age": 0,
+    "NumberOfTime30-59DaysPastDueNotWorse": 0,
+    "DebtRatio": 0,
+    "MonthlyIncome": 29731,
+    "NumberOfOpenCreditLinesAndLoans": 0,
+    "NumberOfTimes90DaysLate": 0,
+    "NumberRealEstateLoansOrLines": 0,
+    "NumberOfTime60-89DaysPastDueNotWorse": 0,
+    "NumberOfDependents": 3924
+  },
+  "zero_age_count": 1,
+  "sentinel_counts": {
+    "NumberOfTime30-59DaysPastDueNotWorse": 269,
+    "NumberOfTimes90DaysLate": 269,
+    "NumberOfTime60-89DaysPastDueNotWorse": 269
+  },
+  "duplicate_labeled_rows_excluding_id": 609,
+  "duplicate_feature_rows_excluding_id": 647,
+  "splits": {
+    "train": 90019,
+    "validation": 29984,
+    "test": 29997
+  },
+  "initial_row_split_overlap": {
+    "validation_rows_with_feature_profile_seen_in_training": 176,
+    "test_rows_with_feature_profile_seen_in_training": 151
+  },
+  "split_strategy": "stratified_feature_profile_groups",
+  "split_default_rates": {
+    "train": 0.06686366211577556,
+    "validation": 0.06676894343649947,
+    "test": 0.06684001733506684
+  },
+  "profile_overlap_after_correction": 0,
+  "conflicting_profile_groups": 38
+}
