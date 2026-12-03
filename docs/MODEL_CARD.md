@@ -1,5 +1,35 @@
 # Model card: educational credit-risk models
 
+<!-- paired-research-auc-20261203:start -->
+## Latest AUC-first research — 2026-12-03
+
+**Baseline stays**. Final weights: baseline=1.0; calibration: none.
+Raw selected CV AUC gain: +0.000000; 0/5 paired fold wins.
+The gate also requires nondecreasing KS and bad-class recall/precision at 95% specificity.
+
+- AUC: 0.861701 (CV 0.866839 ± 0.003871); 95% CI [0.852778, 0.869993].
+- KS: 0.570782 (CV 0.579091 ± 0.009130); 95% CI [0.555192, 0.591593].
+- Gini: 0.723402 (CV 0.733678 ± 0.007742).
+- AP (secondary): 0.398305 (CV 0.402788 ± 0.011211); 95% CI [0.372875, 0.420831].
+- Recall at frozen spec95 cutoff: 48.68% (CV 48.66% ± 1.45%); 95% CI [46.30%, 51.00%].
+- Precision at frozen spec95 cutoff: 40.53% (CV 41.08% ± 1.28%); 95% CI [38.40%, 42.60%].
+
+**Reused test, not an independent confirmation.** The final refit uses all
+120,003 development rows; historical serving training used 90,019.
+Search and blend selection share development folds; bootstrap intervals condition
+on the chosen model and thresholds. Final achieved specificity at the frozen
+spec95 cutoff is 94.88% (CV 95.00% ± 0.15%).
+
+The serving model/API/policy remain unchanged. The research artifact is separate
+and uses the existing manifest contract. The original serving binary remains
+unavailable; its historical smoke check is not claimed to have been repeated.
+The full labeled CSV was recovered and verified against both recorded hashes.
+[Paired results and operating tables](RUN_RESULTS.md#auc-first-paired-research--2026-12-03).
+[Protocol](ML_RESEARCH_PROTOCOL.md). Suggested profit cutoffs are illustrative;
+70% precision is not guaranteed. Independent mature temporal validation remains required.
+
+<!-- paired-research-auc-20261203:end -->
+
 ## Status and intended use
 
 Implementation, synthetic-fixture tests and a completed real-data run are
@@ -33,9 +63,10 @@ calibration is kept if validation Brier improves, not because PD is assumed vali
 
 ## Evaluation and required run evidence
 
-Historical real-data runs were completed in the earlier environment. Raw data and
-the original serving binary are absent from this checkout; its historical smoke
-result has not been independently repeated here. Reproductions must use a separate
+Historical real-data runs were completed in the earlier environment. The original
+serving binary is absent from this checkout; its historical smoke result has not
+been independently repeated here. The labeled benchmark was subsequently recovered
+and verified for the AUC-first research documented above. Reproductions must use a separate
 output directory and the original recorded dependency environment. Archive model.json,
 evaluation.json, evaluation.png, splits.json and the exact environment privately.
 Record dataset rights/hash, model version, sample sizes, prevalence, ROC-AUC,
@@ -75,7 +106,8 @@ FN cost 5, FP cost 1), precision is 0.356003 and recall 0.511721. In that earlie
 performed slightly better on validation; logistic was then chosen for its additive
 underlying-logit explanations. The revised histogram gradient booster above is
 the current documented default. Calibration's validation Brier
-improvement is tiny and does not establish practical significance. There are no
-confidence intervals, validated temporal results or claims about unlabeled-file accuracy.
+improvement is tiny and does not establish practical significance. Those historical runs did not report confidence intervals. The later research
+adds conditional grouped intervals; temporal validation and unlabeled-file accuracy
+claims remain unavailable.
 The historical test split has been inspected repeatedly and is not an untouched
 independent confirmation cohort.

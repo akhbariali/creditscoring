@@ -10,6 +10,8 @@ The workflow ran locally on all 150,000 labeled Give Me Some Credit rows.
 The default boosted model achieved held-out ROC-AUC **0.8614** and average
 precision **0.3985** on 29,997 rows with disjoint feature-profile groups.
 See [measured results and limitations](docs/RUN_RESULTS.md).
+The [AUC-first research protocol](docs/ML_RESEARCH_PROTOCOL.md) documents paired
+GBDT searches, fixed-specificity comparisons and separate research artifacts.
 Aggregate reports and plots are published. Raw data, fitted model binaries and row-level predictions stay local.
 This project is not validated for real lending decisions.
 

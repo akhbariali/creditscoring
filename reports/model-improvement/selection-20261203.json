@@ -1,0 +1,195 @@
+{
+  "seed": 42,
+  "models": [
+    {
+      "name": "baseline",
+      "family": "baseline",
+      "parameters": {},
+      "folds": [
+        {
+          "fold": 0,
+          "ap": 0.4163360982958564,
+          "auc": 0.8734282718662112,
+          "iterations": 120
+        },
+        {
+          "fold": 1,
+          "ap": 0.3920263571296387,
+          "auc": 0.866257445660897,
+          "iterations": 120
+        },
+        {
+          "fold": 2,
+          "ap": 0.40288335042912377,
+          "auc": 0.8664988845145454,
+          "iterations": 120
+        },
+        {
+          "fold": 3,
+          "ap": 0.39136791291943795,
+          "auc": 0.8640583891450158,
+          "iterations": 120
+        },
+        {
+          "fold": 4,
+          "ap": 0.41132681133003196,
+          "auc": 0.8639517310046905,
+          "iterations": 120
+        }
+      ]
+    },
+    {
+      "name": "lightgbm",
+      "family": "lightgbm",
+      "parameters": {
+        "learning_rate": 0.02434058776747757,
+        "num_leaves": 19,
+        "min_child_samples": 35,
+        "reg_lambda": 15.242391728466368,
+        "colsample_bytree": 0.777633994480005
+      },
+      "folds": [
+        {
+          "fold": 0,
+          "ap": 0.4163515749150923,
+          "auc": 0.8734490374723992,
+          "iterations": 225
+        },
+        {
+          "fold": 1,
+          "ap": 0.3966994566131685,
+          "auc": 0.8665704464600895,
+          "iterations": 236
+        },
+        {
+          "fold": 2,
+          "ap": 0.40618978787208193,
+          "auc": 0.8667965607303466,
+          "iterations": 203
+        },
+        {
+          "fold": 3,
+          "ap": 0.39400362456496973,
+          "auc": 0.8643215339709309,
+          "iterations": 232
+        },
+        {
+          "fold": 4,
+          "ap": 0.4115448023879258,
+          "auc": 0.8636545691495497,
+          "iterations": 154
+        }
+      ]
+    },
+    {
+      "name": "xgboost",
+      "family": "xgboost",
+      "parameters": {
+        "learning_rate": 0.07022200579603032,
+        "max_depth": 3,
+        "min_child_weight": 35.35415714664853,
+        "reg_lambda": 2.5688875764139367,
+        "colsample_bytree": 0.7523678359914263
+      },
+      "folds": [
+        {
+          "fold": 0,
+          "ap": 0.41707033507609703,
+          "auc": 0.8722285013901823,
+          "iterations": 98
+        },
+        {
+          "fold": 1,
+          "ap": 0.39761663561708155,
+          "auc": 0.866484310042146,
+          "iterations": 141
+        },
+        {
+          "fold": 2,
+          "ap": 0.4018817640939413,
+          "auc": 0.8655893198461759,
+          "iterations": 156
+        },
+        {
+          "fold": 3,
+          "ap": 0.3919989605791671,
+          "auc": 0.8643884406237488,
+          "iterations": 161
+        },
+        {
+          "fold": 4,
+          "ap": 0.41091895774799814,
+          "auc": 0.8643303444371746,
+          "iterations": 170
+        }
+      ]
+    },
+    {
+      "name": "catboost",
+      "family": "catboost",
+      "parameters": {
+        "learning_rate": 0.022207471217033644,
+        "depth": 7,
+        "l2_leaf_reg": 18.478300639254492,
+        "random_strength": 1.65511522660963
+      },
+      "folds": [
+        {
+          "fold": 0,
+          "ap": 0.4221617013767127,
+          "auc": 0.8732176095235412,
+          "iterations": 402
+        },
+        {
+          "fold": 1,
+          "ap": 0.39706666969154525,
+          "auc": 0.8665584571831209,
+          "iterations": 289
+        },
+        {
+          "fold": 2,
+          "ap": 0.40499171413114327,
+          "auc": 0.8656856268571705,
+          "iterations": 373
+        },
+        {
+          "fold": 3,
+          "ap": 0.3929350903149455,
+          "auc": 0.8646887063240273,
+          "iterations": 583
+        },
+        {
+          "fold": 4,
+          "ap": 0.4110568542302673,
+          "auc": 0.8631283073348954,
+          "iterations": 211
+        }
+      ]
+    }
+  ],
+  "choice": {
+    "weights": [
+      0.0,
+      0.4,
+      0.1,
+      0.5
+    ],
+    "mean_ap": 0.4067752636955194,
+    "fold_ap": [
+      0.42117986777206184,
+      0.3984621469218257,
+      0.40649948889062854,
+      0.39469315570409097,
+      0.41304165918899005
+    ],
+    "mean_ap_gain": 0.003987157674701669,
+    "fold_wins": 5,
+    "accepted": true
+  },
+  "baseline_mean_ap": 0.40278810602081777,
+  "acceptance": "paired mean AP improvement >=0.002 AND >=4 of5 positive fold differences",
+  "recommendation": "GBDT challenger qualifies for research comparison",
+  "tuning_caveat": "Search and blend selection share development folds; these estimates are not independent validation.",
+  "test_status": "not scored",
+  "optional_stacking": "omitted; weighted GBDT blend is evaluated without a stacker"
+}

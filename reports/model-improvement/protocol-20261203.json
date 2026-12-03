@@ -1,0 +1,21 @@
+{
+  "seed": 42,
+  "dataset_sha256": "bed68f76d5ef8ffca62bbe6931f1a73699cec58e40bfb64c3ba7e381c9d4bcd9",
+  "raw_sha256": "1bd46da486a5708c58c7b01a034fae2a13b327f6f7b62ea7ba4fe3b5824b24ac",
+  "development_rows": 120003,
+  "test_rows": 29997,
+  "folds": 5,
+  "trials_per_family": 12,
+  "acceptance": "mean paired AP gain >= 0.002 AND wins >= 4 of 5",
+  "early_stopping": "first inner 5-fold grouped split of outer training; refit full outer training",
+  "test_status": "sealed; reused test, not an independent confirmation",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "optuna": "5.1.0",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "catboost": "1.2.10"
+  }
+}

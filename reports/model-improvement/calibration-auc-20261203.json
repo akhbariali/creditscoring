@@ -1,0 +1,149 @@
+{
+  "methods": {
+    "none": {
+      "roc_auc": {
+        "mean": 0.866838944438272,
+        "std": 0.0038710627314186676
+      },
+      "pr_auc": {
+        "mean": 0.40278810602081777,
+        "std": 0.011210516315150472
+      },
+      "precision": {
+        "mean": 0.5996190122606672,
+        "std": 0.010388193994307607
+      },
+      "recall": {
+        "mean": 0.18650950505356545,
+        "std": 0.008106279094019902
+      },
+      "specificity": {
+        "mean": 0.9910789374945634,
+        "std": 0.00044547076031763643
+      },
+      "ks": {
+        "mean": 0.5790909699793574,
+        "std": 0.00912996500450263
+      },
+      "gini": {
+        "mean": 0.733677888876544,
+        "std": 0.007742125462837335
+      },
+      "brier": {
+        "mean": 0.04890228646563331,
+        "std": 0.0005642034146077083
+      },
+      "log_loss": {
+        "mean": 0.17705224772901026,
+        "std": 0.0020458367275952008
+      },
+      "ece": {
+        "mean": 0.0030714618723113227,
+        "std": 0.0014384962738535991
+      }
+    },
+    "sigmoid": {
+      "roc_auc": {
+        "mean": 0.866838944438272,
+        "std": 0.0038710627314186676
+      },
+      "pr_auc": {
+        "mean": 0.40278810602081777,
+        "std": 0.011210516315150472
+      },
+      "precision": {
+        "mean": 0.5976856944486528,
+        "std": 0.008890921884184708
+      },
+      "recall": {
+        "mean": 0.19411479090435904,
+        "std": 0.008067501004235821
+      },
+      "specificity": {
+        "mean": 0.9906413649373199,
+        "std": 0.0003997738847000013
+      },
+      "ks": {
+        "mean": 0.5790909699793574,
+        "std": 0.00912996500450263
+      },
+      "gini": {
+        "mean": 0.733677888876544,
+        "std": 0.007742125462837335
+      },
+      "brier": {
+        "mean": 0.04890273697062273,
+        "std": 0.0005743416514434078
+      },
+      "log_loss": {
+        "mean": 0.17703116105476463,
+        "std": 0.0020854561972101326
+      },
+      "ece": {
+        "mean": 0.0031784653881751735,
+        "std": 0.0008080572815188909
+      },
+      "paired_against_baseline": {
+        "mean_auc_gain": 0.0,
+        "fold_wins": 0,
+        "mean_ks_gain": 0.0,
+        "mean_recall95_gain": 0.0,
+        "mean_precision95_gain": 0.0,
+        "accepted": false
+      }
+    },
+    "isotonic": {
+      "roc_auc": {
+        "mean": 0.8665307370002443,
+        "std": 0.003900861149240051
+      },
+      "pr_auc": {
+        "mean": 0.3907308450288756,
+        "std": 0.011249278091198881
+      },
+      "precision": {
+        "mean": 0.6094605884307571,
+        "std": 0.03657172719617132
+      },
+      "recall": {
+        "mean": 0.17429253967884029,
+        "std": 0.01754916319021763
+      },
+      "specificity": {
+        "mean": 0.9918558400165287,
+        "std": 0.0018413988907516048
+      },
+      "ks": {
+        "mean": 0.5763310442063261,
+        "std": 0.010117616005304407
+      },
+      "gini": {
+        "mean": 0.7330614740004885,
+        "std": 0.007801722298480103
+      },
+      "brier": {
+        "mean": 0.048928342702648196,
+        "std": 0.0005849117635560844
+      },
+      "log_loss": {
+        "mean": 0.1776005387194763,
+        "std": 0.0025095850273737725
+      },
+      "ece": {
+        "mean": 0.003329638834545999,
+        "std": 0.0008947147013187101
+      },
+      "paired_against_baseline": {
+        "mean_auc_gain": -0.00030820743802770776,
+        "fold_wins": 0,
+        "mean_ks_gain": -0.002759925773031369,
+        "mean_recall95_gain": -0.014586042681458366,
+        "mean_precision95_gain": 0.010168840749731855,
+        "accepted": false
+      }
+    }
+  },
+  "selected": "none",
+  "protocol": "Outer 5-fold scores; calibration fit on inner 3-fold OOF within outer training only. Configuration selected on development; conditional estimates, not nested hyperparameter validation.",
+  "selection_rule": "Baseline remains uncalibrated if no challenger passed. Otherwise lowest Brier among AUC/KS/fixed-specificity-gated methods without AUC loss."
+}

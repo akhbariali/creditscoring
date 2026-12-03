@@ -1,0 +1,26 @@
+{
+  "tests_passed": 120,
+  "tests_skipped": 0,
+  "postgres_integration_required": true,
+  "research_integration_required": true,
+  "api_research_artifact_smoke": {
+    "health": true,
+    "single_prediction": true,
+    "batch_prediction": true,
+    "input": "synthetic fixtures only"
+  },
+  "final_test_prediction_calls": 1,
+  "bootstrap_resamples_per_operating_threshold": 1000,
+  "serving_artifact_overwritten": false,
+  "api_contract_changed": false,
+  "unrelated_local_edits_preserved": [
+    "src/credit_scoring/cli.py",
+    "src/credit_scoring/explanations.py",
+    "src/credit_scoring/monitoring_alerts.py"
+  ],
+  "optional_work_not_implemented": [
+    "nested logistic stacking",
+    "SHAP API reason codes"
+  ],
+  "original_serving_artifact": "not available; historical smoke result not independently reproduced"
+}
