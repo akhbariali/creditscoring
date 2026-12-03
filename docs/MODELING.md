@@ -35,8 +35,10 @@ predictions for a sigmoid
 calibrator, keeping identical normalized feature profiles together and refitting
 all preprocessing and any WOE inside each fold. ensemble=False
 refits the selected pipeline on all training data. Retain the calibrated
-candidate only if validation Brier improves. The held-out test is never used for
-calibration, bins, medians, candidate decisions or threshold selection. Validation
+candidate only if validation Brier improves. The training procedure does not use test labels for
+calibration, bins, medians, candidate decisions or threshold selection. The
+historical test split has nevertheless been inspected in prior research and
+cannot serve as an untouched independent confirmation cohort. Validation
 reuse can still overfit; use nested validation for serious model selection.
 
 Threshold analysis minimizes validation mean cost over distinct predicted PDs:

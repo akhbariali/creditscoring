@@ -1,0 +1,288 @@
+{
+  "baseline_commit": "abcac56",
+  "python": "3.12.16",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "synthetic": true,
+  "notes": [
+    "tracemalloc enabled; RSS includes interpreter and imported modules",
+    "before and after runs overlapped on the same machine; throughput is illustrative, not a controlled capacity comparison",
+    "baseline SQLite uses --legacy-materialize to reproduce the original CLI",
+    "PostgreSQL timings include publication and isolated-schema cleanup, exclude migrations and fixture generation; Docker PostgreSQL 16, local loopback"
+  ],
+  "before": [
+    {
+      "operation": "validate",
+      "source": "csv",
+      "rows": 10000,
+      "seconds": 0.86,
+      "rows_per_second": 11629,
+      "peak_python_mib": 2.09,
+      "peak_rss_mib": 37.28
+    },
+    {
+      "operation": "sqlite",
+      "source": "csv",
+      "rows": 10000,
+      "seconds": 0.567,
+      "rows_per_second": 17641,
+      "peak_python_mib": 6.29,
+      "peak_rss_mib": 45.16
+    },
+    {
+      "operation": "validate",
+      "source": "json",
+      "rows": 10000,
+      "seconds": 0.894,
+      "rows_per_second": 11192,
+      "peak_python_mib": 8.48,
+      "peak_rss_mib": 48.56
+    },
+    {
+      "operation": "sqlite",
+      "source": "json",
+      "rows": 10000,
+      "seconds": 0.665,
+      "rows_per_second": 15032,
+      "peak_python_mib": 10.54,
+      "peak_rss_mib": 59.39
+    },
+    {
+      "operation": "validate",
+      "source": "xml",
+      "rows": 10000,
+      "seconds": 0.999,
+      "rows_per_second": 10005,
+      "peak_python_mib": 2.21,
+      "peak_rss_mib": 36.62
+    },
+    {
+      "operation": "sqlite",
+      "source": "xml",
+      "rows": 10000,
+      "seconds": 0.798,
+      "rows_per_second": 12532,
+      "peak_python_mib": 6.33,
+      "peak_rss_mib": 45.69
+    },
+    {
+      "operation": "validate",
+      "source": "csv",
+      "rows": 100000,
+      "seconds": 8.352,
+      "rows_per_second": 11973,
+      "peak_python_mib": 18.62,
+      "peak_rss_mib": 74.47
+    },
+    {
+      "operation": "sqlite",
+      "source": "csv",
+      "rows": 100000,
+      "seconds": 6.356,
+      "rows_per_second": 15733,
+      "peak_python_mib": 62.93,
+      "peak_rss_mib": 159.66
+    },
+    {
+      "operation": "validate",
+      "source": "json",
+      "rows": 100000,
+      "seconds": 9.93,
+      "rows_per_second": 10071,
+      "peak_python_mib": 85.04,
+      "peak_rss_mib": 210.27
+    },
+    {
+      "operation": "sqlite",
+      "source": "json",
+      "rows": 100000,
+      "seconds": 7.587,
+      "rows_per_second": 13181,
+      "peak_python_mib": 105.47,
+      "peak_rss_mib": 277.52
+    },
+    {
+      "operation": "validate",
+      "source": "xml",
+      "rows": 100000,
+      "seconds": 10.113,
+      "rows_per_second": 9889,
+      "peak_python_mib": 18.73,
+      "peak_rss_mib": 74.84
+    },
+    {
+      "operation": "sqlite",
+      "source": "xml",
+      "rows": 100000,
+      "seconds": 8.415,
+      "rows_per_second": 11884,
+      "peak_python_mib": 62.96,
+      "peak_rss_mib": 159.83
+    }
+  ],
+  "after": [
+    {
+      "operation": "validate",
+      "source": "csv",
+      "rows": 10000,
+      "seconds": 1.057,
+      "rows_per_second": 9463,
+      "peak_python_mib": 0.08,
+      "peak_rss_mib": 35.27
+    },
+    {
+      "operation": "sqlite",
+      "source": "csv",
+      "rows": 10000,
+      "seconds": 0.543,
+      "rows_per_second": 18417,
+      "peak_python_mib": 1.95,
+      "peak_rss_mib": 39.31
+    },
+    {
+      "operation": "validate",
+      "source": "json",
+      "rows": 10000,
+      "seconds": 1.261,
+      "rows_per_second": 7928,
+      "peak_python_mib": 0.75,
+      "peak_rss_mib": 38.27
+    },
+    {
+      "operation": "sqlite",
+      "source": "json",
+      "rows": 10000,
+      "seconds": 0.787,
+      "rows_per_second": 12701,
+      "peak_python_mib": 3.97,
+      "peak_rss_mib": 47.25
+    },
+    {
+      "operation": "validate",
+      "source": "xml",
+      "rows": 10000,
+      "seconds": 1.24,
+      "rows_per_second": 8066,
+      "peak_python_mib": 0.18,
+      "peak_rss_mib": 34.19
+    },
+    {
+      "operation": "sqlite",
+      "source": "xml",
+      "rows": 10000,
+      "seconds": 0.776,
+      "rows_per_second": 12880,
+      "peak_python_mib": 2.06,
+      "peak_rss_mib": 39.8
+    },
+    {
+      "operation": "validate",
+      "source": "jsonl",
+      "rows": 10000,
+      "seconds": 1.179,
+      "rows_per_second": 8481,
+      "peak_python_mib": 0.07,
+      "peak_rss_mib": 33.59
+    },
+    {
+      "operation": "sqlite",
+      "source": "jsonl",
+      "rows": 10000,
+      "seconds": 0.786,
+      "rows_per_second": 12717,
+      "peak_python_mib": 3.34,
+      "peak_rss_mib": 45.88
+    },
+    {
+      "operation": "validate",
+      "source": "csv",
+      "rows": 100000,
+      "seconds": 10.264,
+      "rows_per_second": 9743,
+      "peak_python_mib": 0.08,
+      "peak_rss_mib": 36.38
+    },
+    {
+      "operation": "sqlite",
+      "source": "csv",
+      "rows": 100000,
+      "seconds": 5.924,
+      "rows_per_second": 16879,
+      "peak_python_mib": 1.97,
+      "peak_rss_mib": 41.55
+    },
+    {
+      "operation": "validate",
+      "source": "json",
+      "rows": 100000,
+      "seconds": 14.017,
+      "rows_per_second": 7134,
+      "peak_python_mib": 0.75,
+      "peak_rss_mib": 40.47
+    },
+    {
+      "operation": "sqlite",
+      "source": "json",
+      "rows": 100000,
+      "seconds": 8.668,
+      "rows_per_second": 11537,
+      "peak_python_mib": 4.0,
+      "peak_rss_mib": 49.69
+    },
+    {
+      "operation": "validate",
+      "source": "xml",
+      "rows": 100000,
+      "seconds": 12.437,
+      "rows_per_second": 8041,
+      "peak_python_mib": 0.18,
+      "peak_rss_mib": 36.52
+    },
+    {
+      "operation": "sqlite",
+      "source": "xml",
+      "rows": 100000,
+      "seconds": 8.06,
+      "rows_per_second": 12407,
+      "peak_python_mib": 2.08,
+      "peak_rss_mib": 42.42
+    },
+    {
+      "operation": "validate",
+      "source": "jsonl",
+      "rows": 100000,
+      "seconds": 11.926,
+      "rows_per_second": 8385,
+      "peak_python_mib": 0.07,
+      "peak_rss_mib": 36.12
+    },
+    {
+      "operation": "sqlite",
+      "source": "jsonl",
+      "rows": 100000,
+      "seconds": 7.542,
+      "rows_per_second": 13259,
+      "peak_python_mib": 3.36,
+      "peak_rss_mib": 46.88
+    }
+  ],
+  "postgres_after": [
+    {
+      "operation": "postgres",
+      "source": "json",
+      "rows": 10000,
+      "seconds": 5.154,
+      "rows_per_second": 1940,
+      "peak_python_mib": 3.11,
+      "peak_rss_mib": 58.84
+    },
+    {
+      "operation": "postgres",
+      "source": "json",
+      "rows": 100000,
+      "seconds": 53.091,
+      "rows_per_second": 1884,
+      "peak_python_mib": 3.17,
+      "peak_rss_mib": 61.7
+    }
+  ]
+}

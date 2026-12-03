@@ -35,7 +35,7 @@ def save_features(database_path: str | Path, frame: pd.DataFrame, *, dataset: st
     if not np.isfinite(values).all() or not frame.index.is_unique or not version.strip():
         raise ValueError('Features must be finite, uniquely indexed, and versioned.')
     with closing(connect(database_path)) as connection, connection:
-        connection.executemany('''INSERT INTO applicant_features VALUES (?,?,?)
+        connection.executemany('''INSERT INTO applicant_features (applicant_key, preprocessing_version, features_json) VALUES (?,?,?)
             ON CONFLICT(applicant_key, preprocessing_version) DO UPDATE SET features_json=excluded.features_json''',
             [(f'{dataset}:{index}', version, json.dumps(row.to_dict(), allow_nan=False))
              for index, row in frame.iterrows()])

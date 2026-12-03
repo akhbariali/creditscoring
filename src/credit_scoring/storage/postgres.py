@@ -44,7 +44,7 @@ def migrate(conn):
                     raise ValueError(f'Applied migration changed: {migration.name}')
                 continue
             conn.execute(body.decode('utf-8'), prepare=False)
-            conn.execute('INSERT INTO credit_schema_migrations VALUES (%s, %s)',
+            conn.execute('INSERT INTO credit_schema_migrations (name, sha256) VALUES (%s, %s)',
                          (migration.name, digest))
 
 
@@ -71,12 +71,19 @@ def publish(conn, *, dataset, adapter_name, adapter, source, path, mapping):
                     VALUES (%s, %s, 1, %s, %s, %s)''', metadata)
                 with conn.cursor() as cursor:
                     while batch := list(islice(rows, 1000)):
-                        cursor.executemany('INSERT INTO applications VALUES (%s, %s, %s, %s, %s, %s)',
+                        cursor.executemany('''INSERT INTO applications
+                            (dataset_key, source_row, source_record_id, borrower_id,
+                             application_timestamp, origination_month) VALUES (%s, %s, %s, %s, %s, %s)''',
                                            [(dataset, pos, row.source_record_id, row.borrower_id,
                                              row.application_timestamp, row.origination_month) for pos, row in batch])
                         cursor.executemany('''INSERT INTO feature_snapshots
                             (dataset_key, source_row, feature_source, features) VALUES (%s, %s, %s, %s)''',
                                            [(dataset, pos, adapter_name, Jsonb(row.features)) for pos, row in batch])
+                        cursor.executemany('''INSERT INTO feature_values
+                            (dataset_key, source_row, feature_name, feature_value, feature_source,
+                             feature_observed_at, feature_available_at, source_record_version,
+                             transformation_metadata) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)''',
+                                           feature_values(dataset, adapter_name, batch))
                         outcomes = [(dataset, pos, row.target, row.outcome_status) for pos, row in batch
                                     if row.target is not None or row.outcome_status is not None]
                         if outcomes:
@@ -104,3 +111,17 @@ def analyze(conn, view, dataset):
     query = sql.SQL('SELECT * FROM {} WHERE dataset_key = %s').format(sql.Identifier(view))
     with conn.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(query, (dataset,)).fetchall()
+
+
+def feature_values(dataset, adapter_name, batch):
+    """Bounded per-batch normalized values, including explicit missing values."""
+    for pos, row in batch:
+        for name, value in row.features.items():
+            evidence = row.feature_provenance.get(name)
+            yield (dataset, pos, name, Jsonb(value),
+                   evidence.feature_source if evidence else adapter_name,
+                   evidence.feature_observed_at if evidence else None,
+                   evidence.feature_available_at if evidence else None,
+                   evidence.source_record_version if evidence else None,
+                   Jsonb(evidence.transformation_metadata if evidence else
+                         {'adapter': adapter_name, 'schema_version': '1'}))

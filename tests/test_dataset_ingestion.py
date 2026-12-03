@@ -122,3 +122,34 @@ def test_lendingclub_keeps_allowlist_and_does_not_infer_a_target():
     assert lendingclub({**row, 'id': None, 'member_id': ''}, Counter()).borrower_id is None
     with pytest.raises(ValueError, match='funding month'):
         lendingclub({**row, 'issue_d': '2011-12-01'}, Counter())
+
+
+def test_provenance_requires_paired_aware_timestamps_and_known_features():
+    from datetime import datetime, timezone
+    from credit_scoring.schemas.records import ApplicationRecord, FeatureProvenance
+
+    observed = datetime(2020, 1, 1, tzinfo=timezone.utc)
+    available = datetime(2020, 1, 2, tzinfo=timezone.utc)
+    evidence = FeatureProvenance(feature_source='synthetic-bureau',
+                                 feature_observed_at=observed, feature_available_at=available)
+    assert ApplicationRecord(features={'age': 40}, feature_provenance={'age': evidence})
+    for invalid in [dict(feature_observed_at=observed),
+                    dict(feature_available_at=available),
+                    dict(feature_observed_at=available, feature_available_at=observed),
+                    dict(feature_observed_at=datetime(2020, 1, 1), feature_available_at=available)]:
+        with pytest.raises(ValueError):
+            FeatureProvenance(feature_source='synthetic-bureau', **invalid)
+    with pytest.raises(ValueError, match='existing feature'):
+        ApplicationRecord(features={'age': 40}, feature_provenance={'unknown': evidence})
+
+
+def test_disk_duplicate_index_preserves_no_id_and_cross_batch_rules(tmp_path):
+    source = tmp_path / 'fixture.json'
+    rows = [gmsc_row(id=str(number), MonthlyIncome=number) for number in range(1200)]
+    rows += [rows[0], {key: value for key, value in rows[1].items() if key != 'id'},
+             {**rows[1], 'id': 'distinct'}]
+    source.write_text(json.dumps(rows))
+    report = quality_report()
+    count = sum(1 for _ in scan('json', source, give_me_some_credit, {}, report))
+    assert count == 1201
+    assert report['errors'] == 2 and report['warnings']['repeated_payload'] == 1

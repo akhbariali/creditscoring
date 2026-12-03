@@ -1,6 +1,7 @@
 """SQLite storage for raw ingested applicant records."""
 from contextlib import closing
 from importlib.resources import files
+from itertools import islice
 import hashlib
 import json
 import sqlite3
@@ -48,16 +49,17 @@ def save_records(database_path: str | Path, records: Iterable[DataRecord]) -> tu
     duplicates = 0
     with closing(connect(database_path)) as connection, connection:
         connection.executescript(SCHEMA + files(__package__).joinpath("analytics.sql").read_text(encoding="utf-8"))
-        for record in records:
-            payload_json = json.dumps(record.payload, ensure_ascii=False, sort_keys=True, default=str)
-            result = connection.execute(
+        iterator = iter(records)
+        while batch := list(islice(iterator, 1000)):
+            values = [(record.source, record.source_record_id,
+                       json.dumps(record.payload, ensure_ascii=False, sort_keys=True, default=str),
+                       fingerprint(record.payload)) for record in batch]
+            before = connection.total_changes
+            connection.executemany(
                 """INSERT OR IGNORE INTO applicant_records
                    (source, source_record_id, payload_json, fingerprint)
-                   VALUES (?, ?, ?, ?)""",
-                (record.source, record.source_record_id, payload_json, fingerprint(record.payload)),
-            )
-            if result.rowcount == 1:
-                inserted += 1
-            else:
-                duplicates += 1
+                   VALUES (?, ?, ?, ?)""", values)
+            added = connection.total_changes - before
+            inserted += added
+            duplicates += len(batch) - added
     return inserted, duplicates

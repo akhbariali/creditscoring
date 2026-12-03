@@ -59,3 +59,49 @@ project using Give Me Some Credit and a separate LendingClub ingestion adapter.
    outcomes for a fresh chronological cohort. The research report and
    `scripts/temporal_validation.py` document the intended split and
    point-in-time contract. Kaggle dates and borrower identities are unknown.
+
+
+## Phase 1 hardening follow-up
+
+The checkout at `abcac56` had no raw Kaggle data or serving artifact. Historical
+verification above is prior-run evidence, not automatically a result in a new
+environment. See [the hardening report](../PHASE_1_HARDENING_REPORT.md) before
+resuming: it records new migrations, CI, feature provenance, ingestion memory
+changes and actual checks. Preserve models/current if supplied later; hardening
+does not retrain the default artifact or alter its serving contract.
+
+
+## Phase 2 follow-up
+
+`credit_scoring.temporal` now owns the reusable temporal checks; the original
+`scripts/temporal_validation.py` remains a compatibility import. The new
+`build-temporal-dataset` command consumes explicit finalized application labels
+and versioned borrower feature histories and exports isolated chronological
+cohorts. Start with [the input contracts](TEMPORAL_DATASETS.md) and
+[Phase 2 results](PHASE_2_IMPLEMENTATION_REPORT.md). Sample dates/identities/labels
+under `data/samples/temporal` are entirely synthetic. They do not fill missing
+Kaggle or LendingClub provenance. No source-specific label generator or real
+point-in-time validation is complete yet.
+
+
+## LendingClub full-source audit — 2026-12-03
+
+The complete LoanStats3a/3b/3c/3d archives at mirror commit
+`66a86bb5ddbe6d698fbe4b0180b1475b591a632c` were verified against their Git blobs
+and audited: 756,878 canonical valid rows, zero errors and zero inferred binary
+targets. Raw ZIPs/dictionary remain ignored under data/raw. Review
+[LENDINGCLUB_SOURCE_AUDIT.md](LENDINGCLUB_SOURCE_AUDIT.md) and its aggregate JSON
+before proposing targets. The 2,749-row policy section in 3a must not be hidden
+by filtering policy_code=1. These snapshots still lack the clocks/history needed
+for the Phase 2 temporal builder. Tests now pass 92 with one optional research skip.
+
+
+## Full regression and source follow-up — 2026-12-03
+
+All research extras are now installed and the previously optional investigation
+check runs. See [current completion status](COMPLETION_STATUS.md) and
+[full verification environment](FULL_VERIFICATION_ENVIRONMENT.txt) rather than
+treating earlier skipped-test counts as current. CI requires the research suite
+as well as PostgreSQL. [Publisher source options](TEMPORAL_SOURCE_OPTIONS.md)
+record the remaining evidence/account prerequisites. The original model binary
+was not present in the checkout or the inspected project ZIP.

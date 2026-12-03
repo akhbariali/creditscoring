@@ -3,7 +3,7 @@
 The foundation has been extended through the seven phases in CODEX_INSTRUCTIONS.md.
 The full workflow has run on the user-provided Give Me Some Credit archive.
 The test suite includes synthetic-fixture tests and optional PostgreSQL integration tests.
-There is an actual trained local artifact.
+Historical runs produced local trained artifacts; a fresh checkout does not include them.
 Aggregate metrics and limitations are in [RUN_RESULTS.md](RUN_RESULTS.md).
 Production readiness is not claimed.
 
@@ -25,5 +25,19 @@ months and source statuses, with binary outcomes left unset. Dataset-aware
 ingestion, reusable PostgreSQL views and local setup are described in the
 [README](../README.md#postgresql-analytics-and-data-validation).
 Real-data training, unlabeled-file scoring, SQL reports and actual-artifact API
-verification are complete locally. Fairness/stability validation, public deployment,
+verification were reported in the earlier environment. Fairness/stability validation, public deployment,
 license selection and GitHub push authentication remain outstanding.
+
+
+The current roadmap calls the ingestion/PostgreSQL foundation **Phase 1** and
+point-in-time construction **Phase 2**. These names differ from the original
+seven implementation phases above. See [Phase 1 hardening](../PHASE_1_HARDENING_REPORT.md)
+for current verification and remaining limitations. No temporal ML validity is
+established by storing feature-level provenance alone.
+
+
+Phase 2 now includes an explicit temporal source contract, version-aware backward
+reconstruction and a private cohort-export CLI. [Temporal dataset guide](TEMPORAL_DATASETS.md)
+and [implementation evidence](PHASE_2_IMPLEMENTATION_REPORT.md) distinguish this
+engineering foundation from the still-unverified real-source label/timing contracts.
+No additional model families or serving changes were introduced.

@@ -46,3 +46,36 @@ def test_unnamed_csv_index_and_malformed_rows(tmp_path):
         path.write_text(content)
         with pytest.raises(ValueError):
             list(read_csv(path))
+
+
+@pytest.mark.parametrize('content', [
+    '[{"id":1,"id":2}]', '{"data":[],"data":[]}', '[{"x":{"a":1,"a":2}}]',
+    '[{"id":1}] trailing', '[{"value":NaN}]', '[{"value":1e9999}]',
+    '{"data":[{"id":1}]', '[{"id":1},',
+])
+def test_streamed_json_rejects_bad_documents(tmp_path, content):
+    path = tmp_path / 'bad.json'
+    path.write_text(content)
+    with pytest.raises(ValueError):
+        list(read_json(path))
+
+
+@pytest.mark.parametrize('wrapper', [False, True])
+def test_json_yields_before_reading_late_invalid_record(tmp_path, wrapper):
+    path = tmp_path / 'stream.json'
+    content = '[{"id":1},' + ' ' * 100000 + '{bad]'
+    path.write_text('{"metadata":"fixture","data":' + content + '}' if wrapper else content)
+    rows = read_json(path)
+    assert next(rows).source_record_id == '1'
+    with pytest.raises(ValueError):
+        list(rows)
+
+
+def test_json_lines_and_single_object(tmp_path):
+    for extension in ('jsonl', 'ndjson'):
+        path = tmp_path / ('rows.' + extension)
+        path.write_text('{"id":1}\n\n{"id":2}\n')
+        assert [row.source_record_id for row in read_json(path)] == ['1', '2']
+    path = tmp_path / 'one.json'
+    path.write_text('{"id":3,"details":{"value":1}}')
+    assert list(read_json(path))[0].payload['details'] == {'value': 1}

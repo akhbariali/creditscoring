@@ -1,0 +1,18 @@
+prune .venv
+prune venv
+prune data/raw
+prune data/processed
+prune models
+prune reports
+prune build
+prune dist
+prune .github
+prune src/credit_scoring_system.egg-info
+exclude .env
+exclude .env.*
+global-exclude *.py[cod] *.db *.db-* .DS_Store
+include CODEX_INSTRUCTIONS.md README.fa.md compose.yaml PHASE_1_HARDENING_REPORT.md
+recursive-include docs *.md *.json *.txt
+recursive-include scripts *.py
+recursive-include sql *.sql
+recursive-include data/samples *.json *.jsonl *.ndjson *.xml *.csv *.md
