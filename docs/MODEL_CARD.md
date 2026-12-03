@@ -33,7 +33,10 @@ calibration is kept if validation Brier improves, not because PD is assumed vali
 
 ## Evaluation and required run evidence
 
-The local real-data run is complete; reproduce it with the README training command. Archive model.json,
+Historical real-data runs were completed in the earlier environment. Raw data and
+the original serving binary are absent from this checkout; its historical smoke
+result has not been independently repeated here. Reproductions must use a separate
+output directory and the original recorded dependency environment. Archive model.json,
 evaluation.json, evaluation.png, splits.json and the exact environment privately.
 Record dataset rights/hash, model version, sample sizes, prevalence, ROC-AUC,
 PR-AUC, KS, precision/recall, confusion matrix, Brier, log loss, ECE, threshold costs
@@ -57,7 +60,7 @@ evaluation, subgroup fairness, monitoring, security, access controls, retention,
 model governance and jurisdiction-specific legal review. This repository does
 not implement those deployment controls or claim regulatory readiness.
 
-## Measured local run
+## Historical measured runs
 
 Current model `eff28c346a6d9fd1` scored 0.861415 ROC-AUC, 0.398521 average
 precision and 0.049057 Brier on the same held-out split as the earlier run.
@@ -65,11 +68,14 @@ At threshold 0.240287 (FN cost 3, FP cost 1), precision was 0.419682 and
 recall was 0.474314. [Run results](RUN_RESULTS.md)
 
 Earlier run, code v0.2.1, seed 42, model `656450f116b27f87`; 90,019 training,
-29,984 validation and 29,997 held-out rows. The served calibrated logistic
-model has held-out ROC-AUC 0.846285, average precision 0.357901, Brier 0.051121
+29,984 validation and 29,997 held-out rows. That earlier calibrated logistic
+model had held-out ROC-AUC 0.846285, average precision 0.357901, Brier 0.051121
 and ECE 0.005078. At the validation-selected threshold 0.159489 (illustrative
-FN cost 5, FP cost 1), precision is 0.356003 and recall 0.511721. The forest
-performs slightly better on validation; logistic remains the serving family
-for its additive underlying-logit explanations. Calibration's validation Brier
+FN cost 5, FP cost 1), precision is 0.356003 and recall 0.511721. In that earlier comparison the forest
+performed slightly better on validation; logistic was then chosen for its additive
+underlying-logit explanations. The revised histogram gradient booster above is
+the current documented default. Calibration's validation Brier
 improvement is tiny and does not establish practical significance. There are no
-confidence intervals, temporal results or claims about unlabeled-file accuracy.
+confidence intervals, validated temporal results or claims about unlabeled-file accuracy.
+The historical test split has been inspected repeatedly and is not an untouched
+independent confirmation cohort.

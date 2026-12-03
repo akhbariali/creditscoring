@@ -14,3 +14,19 @@ def applicants():
     frame.loc[::7, "MonthlyIncome"] = np.nan
     frame[TARGET] = (np.arange(len(frame)) % 4 == 0).astype(int)
     return frame
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item, call):
+    """CI must never succeed by silently skipping database verification."""
+    import os
+    report = yield
+    required = {
+        'tests/test_postgres_analytics.py': ('CREDIT_SCORING_REQUIRE_POSTGRES_TESTS', 'PostgreSQL integration'),
+        'tests/test_model_investigation.py': ('CREDIT_SCORING_REQUIRE_RESEARCH_TESTS', 'Optional research'),
+    }
+    flag, label = required.get(report.nodeid.split('::')[0], (None, None))
+    if report.skipped and flag and os.getenv(flag) == '1':
+        report.outcome = 'failed'
+        report.longrepr = f'{label} tests are required and cannot be skipped.'
+    return report

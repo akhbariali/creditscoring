@@ -71,3 +71,15 @@ cannot establish that the event happened within a fixed horizon.
 The adapter therefore publishes origin cohorts and label counts without
 binary default rates for these extracts. The funded-only population also
 does not represent all applicants or rejected loans. [Point-in-time and temporal design](MODEL_IMPROVEMENT_REPORT.md#11-financial-proxy-robustness-and-temporal-validation-design)
+
+
+## Full-source follow-up — 2026-12-03
+
+The four complete accepted-loan archives in the inspected mirror were subsequently
+validated: **756,878 rows, zero canonical errors, no binary labels created**.
+The oldest archive includes a separate 2,749-row non-credit-policy section that
+is not removed by `policy_code=1`. All source member IDs are populated and unique
+in this release; identity stability across releases remains unverified.
+See [the full audit and temporal readiness decision](LENDINGCLUB_SOURCE_AUDIT.md)
+and [reproducible aggregates](LENDINGCLUB_SOURCE_AUDIT.json). The original 25-row
+findings above remain the historical prefix inspection, not the current audit scope.

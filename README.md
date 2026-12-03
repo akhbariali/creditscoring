@@ -35,8 +35,9 @@ Run the commands below from the repository root.
 Download **Give Me Some Credit** from https://www.kaggle.com/c/GiveMeSomeCredit
 using your own Kaggle account and accept its terms. Extract `cs-training.csv`
 to `data/raw/`. Keep the original file unchanged; it is ignored by Git.
-The current workspace already has the user-provided archive extracted here and
-a trained artifact at `models/current/model.joblib`.
+Raw datasets and fitted artifacts are local assets and are not included in a fresh
+checkout. Preserve an existing `models/current/` directory; train reproductions
+into a separate output directory.
 
 Target: `SeriousDlqin2yrs`, serious delinquency over the following two years.
 The [data dictionary](docs/DATA_DICTIONARY.md) defines all ten predictors, the
@@ -72,7 +73,9 @@ Training compares histogram gradient boosting, WOE logistic regression and rando
 forest on validation data. The default is histogram gradient boosting. Choose
 `--model-family logistic` for additive log-odds explanations. `--calibrate`
 tries training-only cross-validated sigmoid calibration with stratified group folds and retains it only if
-validation Brier improves. The held-out test is reserved for final evaluation.
+validation Brier improves. The training procedure uses the test partition only for final evaluation, but
+the historical project test split has already been inspected in earlier research.
+It is not an untouched independent confirmation cohort.
 `--false-negative-cost` (default 3) and `--false-positive-cost` (default 1) control
 the illustrative binary threshold analysis; they do not set lending policy.
 
@@ -197,17 +200,22 @@ credit-scoring pg-analyze --dataset gmsc-train-v1 --view default_rate
 ```
 
 The same commands accept `--source json` or `--source xml`. JSON supports
-one object, a list, or an object with a `data` array. Use a collection of
+one object, a list, or an object with a `data` array. Files ending in
+`.jsonl` or `.ndjson` support one object per nonblank line (use `--source json`). Use a collection of
 record elements in XML, or a single `applicant`, `record`, or `loan`.
 CSV uses a header row. The three formats must contain the selected
 dataset schema's required fields. The legacy sample files below contain
 only a subset of those fields. For renamed inputs, pass `--mapping` with
 a JSON object from source field to canonical field, such as
 `{"monthly_income":"MonthlyIncome","debt_ratio":"DebtRatio"}`.
-Ambiguous destinations and unused mappings are rejected. CSV and XML
-stream records and PostgreSQL writes bounded batches. JSON documents are
-loaded whole. Duplicate checks retain one hash and optional ID per distinct
-record, so memory for those checks scales with distinct rows.
+Ambiguous destinations and unused mappings are rejected. CSV, XML, JSON arrays,
+wrapped `data` arrays and JSON Lines stream records; PostgreSQL and SQLite write
+batches of 1,000 applications. JSON requires memory for one record or metadata
+value, and JSON Lines for one line. Keep wrapper metadata small. Duplicate checks
+use temporary disk-backed SQLite indexes with a 2 MiB page cache. Temporary disk
+space grows with distinct records; ingestion fails rather than bypassing duplicate
+checks if the temporary disk is unavailable. Publication remains transactional
+when a late parse or validation failure occurs.
 
 For Give Me Some Credit, all ten feature columns are required. Empty
 numeric values and the exact `NA` marker are missing. Age zero and the
@@ -249,9 +257,43 @@ python -m pytest -q
 ```
 
 The database tests create isolated schemas and use synthetic fixtures.
-They skip when the test DSN is unset.
+They skip locally when the test DSN is unset. CI supplies PostgreSQL 16, installs
+`[analytics,research]`, checks readiness and sets `CREDIT_SCORING_REQUIRE_POSTGRES_TESTS=1`
+to make any skipped PostgreSQL test fail.
+
+Feature-level provenance is stored in `feature_values`, keyed by dataset,
+source row and feature name. Each value has its own source, observation and
+availability timestamps, source record version and transformation metadata.
+An explicit JSON null preserves missingness. Built-in adapters supply no feature
+timestamps or source record versions because the source files do not establish
+these facts. The source defaults to the adapter namespace, not a verified bureau
+or operational system. Custom adapters may supply `FeatureProvenance` objects
+in `ApplicationRecord.feature_provenance`; supplied times must be timezone aware,
+paired and ordered. The separate Phase 2 builder consumes explicit version histories; this
+Phase 1 snapshot storage contract does not itself implement as-of joins.
+
+Migrations 003–005 enforce timestamp tuples, backfill normalized feature values
+from legacy snapshots without invented evidence, and rename the SQL metric to
+`rows_with_reported_delinquency`. This counts positive reported values; it does
+not assert a common lookback window. If existing rows have partial or incorrectly
+ordered timestamps, migration fails atomically. Inspect and correct them from
+source evidence before retrying; migrations do not erase or guess those values.
+
+`feature_snapshots` remains the imported JSON compatibility projection used by
+existing analytics views. `feature_values` is the granular provenance record.
+Both are published in one transaction for immutable dataset keys. They are not
+independently editable stores: do not update either manually for business use.
+A correction is a new dataset version. No synchronization or writable public
+feature-editing API is provided.
 
 ## SQLite and raw ingestion
+
+PostgreSQL owns versioned dataset analytics, ingestion audit and feature provenance.
+SQLite is a separate local/demo workflow for raw payloads, curated benchmark
+features and saved predictions. There is no automatic replication or cross-database
+identity guarantee. Do not combine their counts as if they were one dataset or
+use the demo database as a second authority for PostgreSQL records. FastAPI loads
+the model artifact; it does not select features from either database.
 
 SQLite default: `data/credit_scoring.db`. Database commands accept `--db`;
 `DATABASE_URL=sqlite:///path/to/file.db` sets the default. SQL scripts and analytical
@@ -290,7 +332,11 @@ src/credit_scoring/
 [CODEX_INSTRUCTIONS.md](CODEX_INSTRUCTIONS.md) is the implementation brief;
 [project status](docs/PROJECT_OVERVIEW.md) tracks its phases. Tests use synthetic
 fixtures, temporary databases and temporary trained artifacts. CI runs them on
-Python 3.10 and 3.12. Without installation, base commands also work through
+Python 3.10 and 3.12 with PostgreSQL integration required. Optional investigation
+tests additionally require `python -m pip install -e ".[research]"`; this extra
+contains the challenger and resampling libraries used by research scripts.
+The unused SQLAlchemy `db` extra was removed; SQLite needs no dependency and
+PostgreSQL uses `[analytics]`. Without installation, base commands also work through
 `PYTHONPATH=src python3 -m credit_scoring.cli --help`.
 
 Keep raw/processed applicant data, databases, row-level reports and model binaries out of Git. A license has not been selected; select one before redistribution. Data rights,
@@ -298,3 +344,94 @@ point-in-time validation, privacy, fairness, stability, calibration monitoring a
 jurisdiction-specific legal review remain necessary for any real application.
 
 Public GitHub references and scope differences: [related projects](docs/RELATED_PROJECTS.md).
+
+## Phase 1 hardening
+
+See [the hardening report](PHASE_1_HARDENING_REPORT.md) for verified scope,
+measurements and remaining limits. The hardening roadmap is separate from the
+original seven implementation phases in CODEX_INSTRUCTIONS.md. Phase 2 now means
+point-in-time dataset construction, not adding more algorithms.
+
+Run synthetic memory and throughput measurements without downloading data:
+
+```bash
+PYTHONPATH=src python scripts/benchmark_ingestion.py --sizes 10000 100000
+```
+
+To measure PostgreSQL publication with normalized features, set the disposable
+test DSN above and run `PYTHONPATH=src python scripts/benchmark_ingestion.py
+--postgres --sources json --sizes 10000 100000` on one line. This creates and
+removes its own isolated benchmark schemas.
+
+Measurements run in isolated processes and report elapsed time, rows/second,
+peak Python allocations and process peak RSS. They describe the measured machine,
+not a production capacity guarantee. To build distribution archives, use
+`python -m build`; MANIFEST.in excludes local data, artifacts and environments.
+Create repository handoff archives from tracked files with `git archive`, never
+by recursively zipping a working directory containing private assets.
+
+## Phase 2: point-in-time dataset construction
+
+A separate dataset builder now reconstructs features from immutable, versioned
+borrower histories using information available before each application. It exports
+mature chronological cohorts with borrower isolation, lineage, exclusion reasons
+and reproducibility checksums. The existing model and Kaggle splitting workflow
+are unchanged.
+
+Try the entirely synthetic demonstration:
+
+```bash
+credit-scoring build-temporal-dataset \
+  --applications data/samples/temporal/applications.jsonl \
+  --observations data/samples/temporal/observations.jsonl \
+  --contract data/samples/temporal/contract.json \
+  --output data/processed/temporal-demo-v1
+```
+
+Use a new private output directory on every run. Source timestamps, identities
+and finalized labels must be supplied from verified evidence; none are inferred
+from Kaggle rows or LendingClub statuses. This is a working engineering foundation,
+not a validated real-data temporal cohort. [Contracts, selection rules and limits](docs/TEMPORAL_DATASETS.md)
+· [Phase 2 implementation report](docs/PHASE_2_IMPLEMENTATION_REPORT.md).
+
+
+The subsequent [full LendingClub mirror audit](docs/LENDINGCLUB_SOURCE_AUDIT.md)
+validated all 756,878 accepted-loan rows across its four archives. It documents
+policy-section differences and confirms that the source still needs supplementary
+decision clocks and dated performance history before temporal training is justified.
+No snapshot statuses were converted into binary default targets.
+
+
+## Full regression verification
+
+Install all tested optional research packages to exercise the investigation test:
+
+```bash
+python -m pip install -e ".[dev,ml,api,analytics,research]"
+python -m pip check
+```
+
+On macOS, XGBoost/LightGBM additionally require an OpenMP runtime. The local
+verification used the compatible `libomp.dylib` already bundled in this
+scikit-learn wheel, scoped to the test process:
+
+```bash
+DYLD_LIBRARY_PATH="$PWD/.venv/lib/python3.12/site-packages/sklearn/.dylibs" \
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+CREDIT_SCORING_REQUIRE_RESEARCH_TESTS=1 CREDIT_SCORING_REQUIRE_POSTGRES_TESTS=1 \
+python -m pytest -q -rs
+```
+
+Use your installed Python version's corresponding wheel path, or a separately
+installed compatible OpenMP runtime. Set the disposable PostgreSQL test DSN as
+shown above. Linux GitHub Actions installs the research extra and requires both
+research and PostgreSQL tests, so optional checks cannot silently become skips.
+
+[Temporal source options and external prerequisites](docs/TEMPORAL_SOURCE_OPTIONS.md)
+record the follow-up investigation. The original serving binary remains absent;
+synthetic test artifacts do not replace its verification.
+
+
+[Current verification and remaining evidence](docs/COMPLETION_STATUS.md) records
+the latest all-extras checks; earlier phase reports preserve their original dated
+verification results.

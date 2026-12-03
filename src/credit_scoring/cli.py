@@ -8,7 +8,7 @@ from .config import get_settings
 from .ingestion.readers import read_records
 from .logging_config import configure_logging
 from .storage.database import initialize_database, save_records
-from .validation.records import validate_records
+from .validation.records import validated_records
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -62,6 +62,11 @@ def build_parser() -> argparse.ArgumentParser:
     command = commands.add_parser('pg-analyze', help='Query a PostgreSQL analytics view for one dataset.')
     command.add_argument('--view', default='default_rate')
     command.add_argument('--dataset', required=True)
+    command = commands.add_parser('build-temporal-dataset', help='Reconstruct versioned point-in-time cohorts from explicit source history.')
+    command.add_argument('--applications', type=Path, required=True)
+    command.add_argument('--observations', type=Path, required=True)
+    command.add_argument('--contract', type=Path, required=True)
+    command.add_argument('--output', type=Path, required=True, help='New private output directory; existing directories are never overwritten.')
     return parser
 
 
@@ -83,6 +88,12 @@ def main() -> None:
 
 
 def _run(args) -> None:
+    if args.command == 'build-temporal-dataset':
+        from .temporal_export import export_temporal_dataset
+        report = export_temporal_dataset(applications=args.applications, observations=args.observations,
+                                         contract=args.contract, output=args.output)
+        print(json.dumps(report['partitions'], indent=2))
+        return
     if args.command == 'data-validate' or args.command.startswith('pg-'):
         _run_analytics(args)
         return
@@ -93,13 +104,10 @@ def _run(args) -> None:
         print(f'Database initialized: {database_path}')
         return
     if args.command == 'ingest':
-        records = list(read_records(args.source, args.path))
-        valid, errors = validate_records(records)
-        # Do not silently drop malformed source rows.
-        if errors:
-            raise ValueError('Validation issues: ' + '; '.join(errors))
-        inserted, duplicates = save_records(database_path, valid)
-        print(f'Read: {len(records)} | Valid: {len(valid)} | Inserted: {inserted} | Duplicates: {duplicates}')
+        records = validated_records(read_records(args.source, args.path))
+        inserted, duplicates = save_records(database_path, records)
+        count = inserted + duplicates
+        print(f'Read: {count} | Valid: {count} | Inserted: {inserted} | Duplicates: {duplicates}')
         return
     if args.command == 'analyze':
         from .storage.analytics import analyze

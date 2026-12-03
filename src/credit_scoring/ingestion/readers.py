@@ -8,6 +8,9 @@ from xml.etree.ElementTree import ParseError
 from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import iterparse
 
+import ijson
+from ijson.common import ObjectBuilder
+
 from .models import DataRecord
 
 
@@ -58,19 +61,73 @@ def _invalid_constant(_):
     raise ValueError("JSON numbers must be finite.")
 
 
+class UniqueObject(dict):
+    def __setitem__(self, key, value):
+        if key in self:
+            raise ValueError("JSON object keys must be unique.")
+        super().__setitem__(key, value)
+
+
+def _json_value(events, first):
+    """Materialize one value, never the outer collection of records."""
+    builder = ObjectBuilder(map_type=UniqueObject)
+    _, event, value = first
+    builder.event(event, value)
+    depth = int(event in ('start_map', 'start_array'))
+    while depth:
+        _, event, value = next(events)
+        builder.event(event, value)
+        depth += (event in ('start_map', 'start_array')) - (event in ('end_map', 'end_array'))
+    return builder.value
+
+
+def _json_array(events):
+    for first in events:
+        if first[1] == 'end_array':
+            return
+        yield _record(_json_value(events, first), 'json')
+    raise ValueError('Unterminated JSON array.')
+
+
 def read_json(path: str | Path) -> Iterator[DataRecord]:
-    with Path(path).open("r", encoding="utf-8") as file:
-        data = json.load(file, object_pairs_hook=unique_json_object, parse_constant=_invalid_constant)
-
-    if isinstance(data, dict) and isinstance(data.get("data"), list):
-        rows = data["data"]
-    elif isinstance(data, list):
-        rows = data
-    else:
-        rows = [data]
-
-    for row in rows:
-        yield _record(row, "json")
+    path = Path(path)
+    with path.open('rb') as file:
+        if path.suffix.lower() in ('.jsonl', '.ndjson'):
+            for line in file:
+                if line.strip():
+                    yield _record(json.loads(line, object_pairs_hook=unique_json_object,
+                                             parse_constant=_invalid_constant), 'json')
+            return
+        events = iter(ijson.parse(file, use_float=True))
+        try:
+            first = next(events)
+            if first[1] == 'start_array':
+                yield from _json_array(events)
+            elif first[1] == 'start_map':
+                payload, keys, wrapped = {}, set(), False
+                for _, event, key in events:
+                    if event == 'end_map':
+                        break
+                    if event != 'map_key' or key in keys:
+                        raise ValueError('JSON object keys must be unique.')
+                    keys.add(key)
+                    value = next(events)
+                    if key == 'data' and value[1] == 'start_array':
+                        wrapped = True
+                        payload.clear()
+                        yield from _json_array(events)
+                    else:
+                        item = _json_value(events, value)
+                        if not wrapped:
+                            payload[key] = item
+                if not wrapped:
+                    yield _record(payload, 'json')
+            else:
+                raise ValueError('JSON records must be objects.')
+            if next(events, None) is not None:
+                raise ValueError('Unexpected trailing JSON content.')
+        except (ijson.JSONError, StopIteration, OverflowError) as exc:
+            raise ValueError('Invalid or nonfinite JSON document.') from exc
 
 
 def read_xml(path: str | Path) -> Iterator[DataRecord]:

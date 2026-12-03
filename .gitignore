@@ -1,10 +1,14 @@
 .venv/
+venv/
+.DS_Store
 __pycache__/
 *.py[cod]
 .pytest_cache/
 *.egg-info/
 .coverage
 .env
+.env.*
+!.env.example
 .aws/
 data/raw/*
 !data/raw/.gitkeep
