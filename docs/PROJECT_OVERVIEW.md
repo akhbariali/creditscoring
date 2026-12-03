@@ -41,3 +41,9 @@ reconstruction and a private cohort-export CLI. [Temporal dataset guide](TEMPORA
 and [implementation evidence](PHASE_2_IMPLEMENTATION_REPORT.md) distinguish this
 engineering foundation from the still-unverified real-source label/timing contracts.
 No additional model families or serving changes were introduced.
+
+Descriptive population monitoring now adds frozen-reference numeric/categorical
+PSI, missingness/unseen-category counts, supplied-PD risk segmentation and versioned
+aggregate CLI reports. [Monitoring guide](MONITORING.md) documents the smoothing,
+reference-only binning, identity checks and interpretation limits. No alert,
+automatic retraining, observed-default or calibration claim is introduced.
