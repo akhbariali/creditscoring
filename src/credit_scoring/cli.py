@@ -67,6 +67,23 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument('--observations', type=Path, required=True)
     command.add_argument('--contract', type=Path, required=True)
     command.add_argument('--output', type=Path, required=True, help='New private output directory; existing directories are never overwritten.')
+    command = commands.add_parser('monitor-fit', help='Freeze an aggregate monitoring reference from an approved CSV.')
+    command.add_argument('--path', type=Path, required=True)
+    command.add_argument('--numeric', nargs='*', default=[])
+    command.add_argument('--categorical', nargs='*', default=[])
+    command.add_argument('--schema-version', required=True)
+    command.add_argument('--model-version')
+    command.add_argument('--prediction-column')
+    command.add_argument('--bins', type=int, default=10)
+    command.add_argument('--epsilon', type=float, default=1e-6)
+    command.add_argument('--policy', type=Path)
+    command.add_argument('--output', type=Path, required=True)
+    command = commands.add_parser('monitor', help='Compare a CSV with a frozen monitoring reference.')
+    command.add_argument('--path', type=Path, required=True)
+    command.add_argument('--profile', type=Path, required=True)
+    command.add_argument('--schema-version', required=True)
+    command.add_argument('--model-version')
+    command.add_argument('--output', type=Path, required=True)
     return parser
 
 
@@ -88,6 +105,9 @@ def main() -> None:
 
 
 def _run(args) -> None:
+    if args.command in ('monitor-fit', 'monitor'):
+        _run_monitoring(args)
+        return
     if args.command == 'build-temporal-dataset':
         from .temporal_export import export_temporal_dataset
         report = export_temporal_dataset(applications=args.applications, observations=args.observations,
@@ -194,6 +214,39 @@ def _run_analytics(args):
     print(json.dumps(report, indent=2))
     if report['errors']:
         raise ValueError('Dataset rejected. See the data-quality report.')
+
+
+def _run_monitoring(args):
+    import pandas as pd
+    from .ingestion.readers import read_csv, unique_json_object, _invalid_constant
+    from .monitoring import fit_reference, compare_population
+    from .scorecard import load_policy
+    from .temporal_export import checksum
+
+    before = checksum(args.path)
+    # Reuse strict CSV header/row checks; preserve strings, blanks and leading zeros.
+    frame = pd.DataFrame(record.payload for record in read_csv(args.path))
+    if args.command == 'monitor-fit':
+        policy, scale = load_policy(args.policy)
+        result = fit_reference(frame, numeric=args.numeric, categorical=args.categorical,
+                               schema_version=args.schema_version, model_version=args.model_version,
+                               prediction_column=args.prediction_column, bins=args.bins, epsilon=args.epsilon,
+                               policy=policy, scale=scale)
+        result['reference_sha256'] = before
+    else:
+        profile_bytes = args.profile.read_bytes()
+        profile = json.loads(profile_bytes, object_pairs_hook=unique_json_object, parse_constant=_invalid_constant)
+        result = compare_population(frame, profile, schema_version=args.schema_version, model_version=args.model_version)
+        import hashlib
+        result['profile_sha256'] = hashlib.sha256(profile_bytes).hexdigest()
+        result['current_sha256'] = before
+    if checksum(args.path) != before:
+        raise ValueError('Monitoring population changed during analysis.')
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    encoded = json.dumps(result, indent=2, allow_nan=False, sort_keys=True) + '\n'
+    with args.output.open('x', encoding='utf-8') as stream:
+        stream.write(encoded)
+    print(f'Monitoring artifact written: {args.output}')
 
 
 if __name__ == '__main__':

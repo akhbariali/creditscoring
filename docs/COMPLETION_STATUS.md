@@ -1,7 +1,7 @@
 # Current verification and remaining evidence
 
 Updated: 2026-12-03. The original source reports are dated checkpoints; this page
-records the later verification after installing all optional research packages.
+records verification after the optional research and descriptive monitoring increments.
 
 ## Completed engineering work
 
@@ -14,15 +14,17 @@ records the later verification after installing all optional research packages.
 - Full LendingClub mirror audit: all 756,878 accepted-loan rows passed validation;
   policy-section differences and unresolved source clocks/outcomes are documented.
 - Optional research dependencies installed and their previously skipped test run.
-  The full local suite now passes **94 tests with zero skips**, including seven
+  The full local suite now passes **111 tests with zero skips**, including 17 population-monitoring tests and seven
   live PostgreSQL tests and the resampling/grouped-fold investigation test.
   Exact installed versions are in [FULL_VERIFICATION_ENVIRONMENT.txt](FULL_VERIFICATION_ENVIRONMENT.txt).
 - macOS research-native imports verified using the scikit-learn wheel's compatible
   bundled OpenMP runtime, scoped to the test process. No global OpenMP installation
   or default-model retraining was performed.
 - CI installs the research extra and requires both PostgreSQL and research tests.
-  The [review branch workflow runs](https://github.com/akhbariali/creditscoring/actions?query=branch%3Acodex%2Fhardening-temporal-foundation)
+  The [review branch workflow runs](https://github.com/akhbariali/creditscoring/actions?query=branch%3Acodex%2Frisk-monitoring)
   are the authoritative remote result; local tests alone are not a remote-CI claim.
+- Population monitoring adds frozen-reference PSI, missingness/unseen buckets and
+  supplied-PD risk-band/score summaries without labels or new model training.
 - Model-card wording distinguishes the current documented boosted default, earlier
   logistic experiments, historical test reuse and the absent original binary.
 

@@ -435,3 +435,15 @@ synthetic test artifacts do not replace its verification.
 [Current verification and remaining evidence](docs/COMPLETION_STATUS.md) records
 the latest all-extras checks; earlier phase reports preserve their original dated
 verification results.
+
+## Population monitoring
+
+Freeze an approved reference with `credit-scoring monitor-fit`, then compare a
+later population using `credit-scoring monitor`. The separate analytics layer
+reports reference-bin PSI, missingness, unseen categories and descriptive risk
+bands for supplied PDs. It reuses the existing policy/score scale and changes no
+serving or training behavior. It does not infer defaults or treat drift as proven
+model-performance degradation.
+
+[Monitoring guide and runnable artificial example](docs/MONITORING.md) ·
+[Implementation evidence](docs/MONITORING_IMPLEMENTATION_REPORT.md).

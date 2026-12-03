@@ -105,3 +105,13 @@ treating earlier skipped-test counts as current. CI requires the research suite
 as well as PostgreSQL. [Publisher source options](TEMPORAL_SOURCE_OPTIONS.md)
 record the remaining evidence/account prerequisites. The original model binary
 was not present in the checkout or the inspected project ZIP.
+
+## Population monitoring increment
+
+The owner-approved foundation PR #1 was merged. `credit_scoring.monitoring` and
+`monitor-fit`/`monitor` now provide reference-only numeric/categorical profiles,
+PSI contributions, missingness and supplied-PD risk summaries using existing policy
+and score scaling. Profiles pin semantic schema/model versions and use new-file-only
+outputs with input/profile hashes. [MONITORING.md](MONITORING.md) contains exact
+contracts, examples and limitations; [the implementation report](MONITORING_IMPLEMENTATION_REPORT.md)
+records verification. The original source-data/serving-artifact gates remain.
