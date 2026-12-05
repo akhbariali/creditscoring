@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "credit-scoring-system"
+version = "0.2.1"
+description = "Educational credit-risk pipeline with WOE, model evaluation, scorecards and API inference."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["defusedxml>=0.7.1", "ijson>=3.3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "httpx>=0.27"]
+research = ["credit-scoring-system[ml,catboost]", "imbalanced-learn>=0.12", "xgboost>=2.0", "lightgbm>=4.0"]
+optimization = ["credit-scoring-system[research]", "optuna>=4.0", "optbinning>=0.20"]
+ml = ["pandas>=2.2", "numpy>=1.26", "scikit-learn>=1.4", "matplotlib>=3.8", "joblib>=1.3"]
+catboost = ["credit-scoring-system[ml]", "catboost>=1.2.10"]
+api = ["credit-scoring-system[ml]", "fastapi>=0.110", "uvicorn[standard]>=0.27", "pydantic>=2.6", "joblib>=1.3"]
+analytics = ["pydantic>=2.6", "psycopg[binary]>=3.2"]
+
+[project.scripts]
+credit-scoring = "credit_scoring.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+"credit_scoring.storage" = ["*.sql"]

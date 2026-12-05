@@ -1,0 +1,6 @@
+{
+  "data": [
+    {"id": 1001, "monthly_income": 4200, "debt_ratio": 0.32, "serious_dlqin2yrs": 0},
+    {"id": 1002, "monthly_income": 1800, "debt_ratio": 0.81, "serious_dlqin2yrs": 1}
+  ]
+}

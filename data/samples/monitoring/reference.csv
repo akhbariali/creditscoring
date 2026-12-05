@@ -1,0 +1,7 @@
+income,utilization,home_ownership,pd,model_version
+1000,0.1,RENT,0.01,synthetic-demo-model
+2000,0.2,RENT,0.05,synthetic-demo-model
+3000,0.3,MORTGAGE,0.1,synthetic-demo-model
+4000,0.4,MORTGAGE,0.15,synthetic-demo-model
+5000,0.5,RENT,0.25,synthetic-demo-model
+6000,0.6,MORTGAGE,0.4,synthetic-demo-model
